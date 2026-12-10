@@ -262,7 +262,9 @@ class WidgetHostTest {
                         val view = activity.views.getValue(id)
                         sample.eraseColor(android.graphics.Color.TRANSPARENT)
                         val canvas = android.graphics.Canvas(sample)
-                        canvas.translate(-(view.width / 2).toFloat(), -(view.height - 30).toFloat())
+                        // Sample the widget's own 8 dp background padding, inside the host's padding.
+                        val sampleY = view.height - view.paddingBottom - 4 * view.resources.displayMetrics.density
+                        canvas.translate(-(view.width / 2).toFloat(), -sampleY)
                         view.draw(canvas)
                         rendered = sample.getPixel(0, 0) == background
                     }
