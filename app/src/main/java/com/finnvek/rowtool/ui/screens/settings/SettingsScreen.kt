@@ -1,8 +1,10 @@
 package com.finnvek.rowtool.ui.screens.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,26 +15,34 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import com.finnvek.rowtool.R
 import com.finnvek.rowtool.data.preferences.AppPreferences
 import com.finnvek.rowtool.data.preferences.ThemeMode
@@ -88,27 +98,7 @@ fun SettingsScreenContent(
                 contentPadding = PaddingValues(bottom = RowToolDimens.Space32),
             ) {
                 item { SectionTitle(stringResource(R.string.settings_appearance)) }
-                item {
-                    ThemeOption(
-                        label = stringResource(R.string.settings_theme_system),
-                        selected = preferences.themeMode == ThemeMode.SYSTEM,
-                        onClick = { actions.onThemeMode(ThemeMode.SYSTEM) },
-                    )
-                }
-                item {
-                    ThemeOption(
-                        label = stringResource(R.string.settings_theme_light),
-                        selected = preferences.themeMode == ThemeMode.LIGHT,
-                        onClick = { actions.onThemeMode(ThemeMode.LIGHT) },
-                    )
-                }
-                item {
-                    ThemeOption(
-                        label = stringResource(R.string.settings_theme_dark),
-                        selected = preferences.themeMode == ThemeMode.DARK,
-                        onClick = { actions.onThemeMode(ThemeMode.DARK) },
-                    )
-                }
+                item { ThemeOptions(preferences.themeMode, actions.onThemeMode) }
                 item { LanguageSetting() }
                 item { SectionDivider() }
                 item { SectionTitle(stringResource(R.string.settings_counter)) }
@@ -196,29 +186,78 @@ private fun SectionTitle(text: String) {
     )
 }
 
+private val ThemeTrackPadding = 6.dp
+private val ThemeOptionHorizontalPadding = RowToolDimens.Space8
+
+@Composable
+private fun ThemeOptions(
+    selectedMode: ThemeMode,
+    onThemeMode: (ThemeMode) -> Unit,
+) {
+    val options =
+        listOf(
+            ThemeMode.LIGHT to stringResource(R.string.settings_theme_light),
+            ThemeMode.DARK to stringResource(R.string.settings_theme_dark),
+            ThemeMode.SYSTEM to stringResource(R.string.settings_theme_system),
+        )
+    val textMeasurer = rememberTextMeasurer()
+    val labelStyle = MaterialTheme.typography.labelLarge
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = RowToolDimens.Space16)) {
+        val availableLabelWidth =
+            with(LocalDensity.current) {
+                ((maxWidth - ThemeTrackPadding * 2) / options.size - ThemeOptionHorizontalPadding * 2).toPx()
+            }
+        val stacked =
+            remember(options, labelStyle, availableLabelWidth) {
+                options.any { (_, label) -> textMeasurer.measure(label, labelStyle, maxLines = 1).size.width > availableLabelWidth }
+            }
+        val trackShape = if (stacked) MaterialTheme.shapes.large else CircleShape
+        val optionShape = if (stacked) MaterialTheme.shapes.medium else CircleShape
+        val track =
+            Modifier
+                .fillMaxWidth()
+                .selectableGroup()
+                .background(MaterialTheme.colorScheme.surfaceVariant, trackShape)
+                .padding(ThemeTrackPadding)
+        if (stacked) {
+            Column(track) {
+                for ((mode, label) in options) {
+                    ThemeOption(label, mode == selectedMode, { onThemeMode(mode) }, optionShape, Modifier.fillMaxWidth())
+                }
+            }
+        } else {
+            Row(track) {
+                for ((mode, label) in options) {
+                    ThemeOption(label, mode == selectedMode, { onThemeMode(mode) }, optionShape, Modifier.weight(1f))
+                }
+            }
+        }
+    }
+}
+
 @Composable
 private fun ThemeOption(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
+    shape: Shape,
+    modifier: Modifier = Modifier,
 ) {
-    Row(
+    Box(
         modifier =
-            Modifier
-                .fillMaxWidth()
-                .selectable(
-                    selected = selected,
-                    role = Role.RadioButton,
-                    onClick = onClick,
-                ).heightIn(min = RowToolDimens.MinimumTouchSize)
-                .padding(horizontal = RowToolDimens.Space16, vertical = RowToolDimens.Space12),
-        verticalAlignment = Alignment.CenterVertically,
+            modifier
+                .clip(shape)
+                .then(if (selected) Modifier.background(MaterialTheme.colorScheme.primary) else Modifier)
+                .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+                .heightIn(min = RowToolDimens.MinimumTouchSize)
+                .padding(horizontal = ThemeOptionHorizontalPadding, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
     ) {
-        RadioButton(selected = selected, onClick = null)
         Text(
             text = label,
-            style = MaterialTheme.typography.bodyLarge,
-            modifier = Modifier.padding(start = RowToolDimens.Space12),
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
     }
 }

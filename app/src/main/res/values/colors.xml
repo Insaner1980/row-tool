@@ -3,4 +3,7 @@
     <color name="launcher_background">#E8E4D0</color>
     <color name="splash_background">#E8E4D0</color>
     <color name="system_bar">#E8E4D0</color>
+    <color name="widget_background">#D2CDB5</color>
+    <color name="widget_foreground">#2E2A1E</color>
+    <color name="widget_supporting">#4C4634</color>
 </resources>

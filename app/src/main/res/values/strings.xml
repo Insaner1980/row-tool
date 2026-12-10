@@ -247,7 +247,6 @@
     <string name="widget_retry">Retry</string>
     <string name="widget_error">Could not load the widget. Try again.</string>
     <string name="widget_preview_count" translatable="false">42</string>
-    <string name="widget_preview_controls" translatable="false">−                  +</string>
     <string name="widget_reminders">Reminders: %1$s</string>
     <string name="copy_action">Copy counter setup</string>
     <string name="copy_title">New project from counter setup</string>

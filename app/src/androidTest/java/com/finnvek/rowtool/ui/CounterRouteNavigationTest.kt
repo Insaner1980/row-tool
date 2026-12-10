@@ -4,8 +4,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -49,7 +47,7 @@ class CounterRouteNavigationTest {
     fun validProjectStaysOnCounterAfterCompositionRecreation() {
         showCounter()
         composeRule.runOnIdle { generation.intValue++ }
-        composeRule.onNodeWithText("RECOVERY").assertIsDisplayed()
+        composeRule.onNode(counterHeading("Recovery")).assertIsDisplayed()
         composeRule.runOnIdle { assertEquals(0, returnAttempts) }
     }
 
@@ -78,10 +76,8 @@ class CounterRouteNavigationTest {
                 }
             }
         }
-        composeRule.waitUntil(timeoutMillis = 5_000) {
-            composeRule.onAllNodesWithText("RECOVERY").fetchSemanticsNodes().isNotEmpty()
-        }
-        composeRule.onNodeWithText("RECOVERY").assertIsDisplayed()
+        composeRule.waitForCounterHeading("Recovery")
+        composeRule.onNode(counterHeading("Recovery")).assertIsDisplayed()
         composeRule.runOnIdle { assertEquals(0, returnAttempts) }
     }
 

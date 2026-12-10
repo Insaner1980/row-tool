@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jlleitschuh.gradle.ktlint.reporter.ReporterType
 
 plugins {
+    jacoco
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
@@ -15,9 +16,15 @@ plugins {
     alias(libs.plugins.stability.analyzer)
 }
 
+val jacocoVersion = libs.versions.jacoco.get()
+
 android {
     namespace = "com.finnvek.rowtool"
-    compileSdk = 37
+    buildToolsVersion = "37.0.0"
+    testCoverage.jacocoVersion = jacocoVersion
+    compileSdk {
+        version = release(37) { minorApiLevel = 2 }
+    }
 
     defaultConfig {
         applicationId = "com.finnvek.rowtool"
@@ -88,8 +95,12 @@ room {
     schemaDirectory("$projectDir/schemas")
 }
 
+jacoco {
+    toolVersion = jacocoVersion
+}
+
 val jacocoAnt = configurations.create("jacocoOfflineAnt")
-dependencies.add(jacocoAnt.name, "org.jacoco:org.jacoco.ant:0.8.15")
+dependencies.add(jacocoAnt.name, "org.jacoco:org.jacoco.ant:$jacocoVersion")
 val dataCoverageClasses = layout.buildDirectory.dir("jacoco/data-classes")
 val instrumentDataForCoverage =
     tasks.register("instrumentDataForCoverage") {

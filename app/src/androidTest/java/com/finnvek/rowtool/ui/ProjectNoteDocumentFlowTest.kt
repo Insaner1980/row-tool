@@ -54,7 +54,7 @@ class ProjectNoteDocumentFlowTest {
                     .note!!
             }
         val filename = "rowtool-note-${System.currentTimeMillis()}.json"
-        compose.waitUntil(5000) { compose.onAllNodesWithText("NOTE FILE").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForCounterHeading("Note file")
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Export data"))
         compose.onNodeWithText("Export data").performClick()

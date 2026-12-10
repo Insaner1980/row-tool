@@ -29,7 +29,7 @@ internal fun RowToolConfirmationDialog(
                     if (isDestructive) {
                         destructiveDialogActionColors()
                     } else {
-                        ordinaryDialogActionColors()
+                        confirmDialogActionColors()
                     },
             ) {
                 Text(confirmLabel)
@@ -39,7 +39,7 @@ internal fun RowToolConfirmationDialog(
             TextButton(
                 onClick = onDismiss,
                 enabled = enabled,
-                colors = ordinaryDialogActionColors(),
+                colors = secondaryDialogActionColors(),
             ) {
                 Text(stringResource(R.string.action_cancel))
             }

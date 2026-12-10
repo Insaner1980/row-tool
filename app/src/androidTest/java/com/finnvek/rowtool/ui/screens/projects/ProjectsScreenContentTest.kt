@@ -67,17 +67,21 @@ class ProjectsScreenContentTest {
     }
 
     @Test
-    fun loadingStateDoesNotShowTheEmptyLibraryAction() {
+    fun loadingStateShowsNeitherCreationAction() {
+        var activeProjects by mutableStateOf(emptyList<CounterProject>())
         composeRule.setContent {
             RowToolTheme(darkTheme = false) {
                 ProjectsScreenContent(
-                    state = ProjectsScreenState(emptyList(), emptyList(), false, isLoading = true),
+                    state = ProjectsScreenState(activeProjects, emptyList(), false, isLoading = true),
                     actions = screenActions(),
                 )
             }
         }
 
         composeRule.onNodeWithText("Create your first project").assertDoesNotExist()
+        composeRule.onNodeWithText("New project").assertDoesNotExist()
+        composeRule.runOnIdle { activeProjects = listOf(project("active", "Scarf")) }
+        composeRule.onNodeWithContentDescription("New project").assertDoesNotExist()
     }
 
     @Test

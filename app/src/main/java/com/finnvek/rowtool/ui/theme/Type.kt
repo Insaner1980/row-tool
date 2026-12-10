@@ -6,31 +6,21 @@ import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontLoadingStrategy
-import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import com.finnvek.rowtool.R
 
-@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
-private fun outfitFont(weight: FontWeight) =
-    Font(
-        resId = R.font.outfit,
-        weight = weight,
-        loadingStrategy = FontLoadingStrategy.OptionalLocal,
-        variationSettings = FontVariation.Settings(FontVariation.weight(weight.weight)),
-    )
-
 private val RowToolFontFamily =
     FontFamily(
         listOf(
-            FontWeight.Normal,
-            FontWeight.Medium,
-            FontWeight.SemiBold,
-            FontWeight.Bold,
-            FontWeight.ExtraBold,
-        ).flatMap { weight ->
+            FontWeight.Normal to R.font.barlow_semi_condensed_regular,
+            FontWeight.Medium to R.font.barlow_semi_condensed_medium,
+            FontWeight.SemiBold to R.font.barlow_semi_condensed_semibold,
+            FontWeight.Bold to R.font.barlow_semi_condensed_bold,
+            FontWeight.ExtraBold to R.font.barlow_semi_condensed_extrabold,
+        ).flatMap { (weight, resource) ->
             listOf(
-                outfitFont(weight),
+                Font(resource, weight = weight, loadingStrategy = FontLoadingStrategy.OptionalLocal),
                 Font(DeviceFontFamilyName("sans-serif"), weight = weight),
             )
         },
@@ -65,3 +55,9 @@ internal val RowToolTypography =
         labelMedium = rowToolTextStyle(FontWeight.SemiBold, 12.sp, 0.5.sp),
         labelSmall = rowToolTextStyle(FontWeight.SemiBold, 11.sp, 1.5.sp),
     )
+
+/** Project list card title: titleLarge at a card-sized scale. */
+internal val ProjectCardTitleStyle = RowToolTypography.titleLarge.copy(fontSize = 18.sp)
+
+/** Project list card count line. */
+internal val ProjectCardCountStyle = RowToolTypography.titleMedium.copy(fontWeight = FontWeight.Bold)

@@ -48,7 +48,7 @@ class DirectCounterNavigationTest {
                 PrepareApplicationStateRule {
                     val project =
                         container.counterRepository.createProject(
-                            name = "Direct start",
+                            name = DIRECT_START_PROJECT_NAME,
                             counterUnit = CounterUnit.ROWS,
                             startValue = 0,
                             targetCount = null,

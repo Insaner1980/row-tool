@@ -5,7 +5,6 @@ import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -95,7 +94,7 @@ class ProjectNoteLifecycleTest {
             container.counterRepository.mutate(id, CounterMutation.ManualSet(74))
             container.counterRepository.notes.save(id, null, "Archived\n    Work", true)
         }
-        compose.waitUntil(5000) { compose.onAllNodesWithText("NOTE LIFECYCLE").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForCounterHeading("Note lifecycle")
         compose.onNodeWithContentDescription("Back").performClick()
         runBlocking { container.counterRepository.setArchived(id, true) }
         compose.onNodeWithText("ARCHIVED").performClick()
@@ -114,7 +113,7 @@ class ProjectNoteLifecycleTest {
     }
 
     private fun openNoteEditor() {
-        compose.waitUntil(5000) { compose.onAllNodesWithText("NOTE LIFECYCLE").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForCounterHeading("Note lifecycle")
         compose.onNodeWithContentDescription("More options").performClick()
         compose.onNodeWithText("Note").performClick()
     }

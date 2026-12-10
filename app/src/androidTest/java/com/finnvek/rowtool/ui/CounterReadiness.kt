@@ -11,13 +11,15 @@ import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import org.junit.Assert.assertEquals
 
+internal const val DIRECT_START_PROJECT_NAME = "Direct start"
+
 /** External Room/DataStore work can still be pending after Activity launch and Compose idleness. */
 internal fun ComposeTestRule.awaitDirectCounter(
     expectedProjectId: String,
     selectedProjectId: () -> String?,
     timeoutMillis: Long = 5_000,
 ) {
-    val heading = onNode(hasText("DIRECT START") and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+    val heading = onNode(counterHeading(DIRECT_START_PROJECT_NAME))
     val count = onNode(hasText("0") and hasClickAction())
     val add = onNodeWithContentDescription("Add one row")
     val remove = onNodeWithContentDescription("Remove one row")
@@ -32,4 +34,13 @@ internal fun ComposeTestRule.awaitDirectCounter(
     add.assertIsDisplayed().assertHasClickAction()
     remove.assertIsDisplayed().assertHasClickAction()
     back.assertIsDisplayed().assertHasClickAction()
+}
+
+internal fun counterHeading(name: String): SemanticsMatcher = hasText(name) and SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading)
+
+internal fun ComposeTestRule.waitForCounterHeading(
+    name: String,
+    timeoutMillis: Long = 5_000,
+) {
+    waitUntil(timeoutMillis) { onAllNodes(counterHeading(name)).fetchSemanticsNodes().isNotEmpty() }
 }

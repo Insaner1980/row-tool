@@ -1,10 +1,15 @@
 package com.finnvek.rowtool.ui.theme
 
+import android.content.Context
+import android.content.res.Configuration
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.test.core.app.ApplicationProvider
+import com.finnvek.rowtool.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -87,14 +92,65 @@ class ThemeTest {
         assertTrue(contrastRatio(colors.surfaceContainerHigh, colors.error) >= 4.5)
     }
 
-    private fun colorScheme(darkTheme: Boolean): ColorScheme {
+    @Test
+    fun familyColorsResolveFromTheExplicitThemeAndMeetTextContrast() {
+        for (darkTheme in listOf(false, true)) {
+            val (scheme, colors) = themeColors(darkTheme)
+            val expected = if (darkTheme) DarkRowToolColors else LightRowToolColors
+            assertEquals(expected, colors)
+            assertEquals(Color(0xFFC45100), scheme.primary)
+            assertEquals(Color.White, scheme.onPrimary)
+            val readablePairs =
+                listOf(
+                    colors.sectionLabel to scheme.background,
+                    colors.primaryReadable to scheme.background,
+                    colors.dialogConfirm to scheme.surfaceContainerHigh,
+                    colors.errorText to scheme.background,
+                    colors.errorText to scheme.surfaceContainerHigh,
+                    scheme.onSurfaceVariant to scheme.surfaceContainerHigh,
+                    scheme.onSurface to colors.projectCard,
+                    scheme.onSurfaceVariant to colors.projectCard,
+                    scheme.onSurface to colors.inputFill,
+                    scheme.onPrimary to scheme.primary,
+                )
+            for ((foreground, background) in readablePairs) {
+                assertTrue("Contrast for $foreground on $background", contrastRatio(foreground, background) >= 4.5)
+            }
+        }
+    }
+
+    @Test
+    fun widgetLayoutColorResourcesMatchThemePalette() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        for (darkTheme in listOf(false, true)) {
+            val configuration =
+                Configuration(context.resources.configuration).apply {
+                    val nightMode = if (darkTheme) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+                    uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightMode
+                }
+            val resources = context.createConfigurationContext(configuration)
+            val expected =
+                mapOf(
+                    R.color.widget_background to if (darkTheme) DarkSurface else LightSurface,
+                    R.color.widget_foreground to if (darkTheme) DarkText else LightText,
+                    R.color.widget_supporting to if (darkTheme) DarkTextSecondary else LightTextSecondary,
+                )
+            for ((resource, color) in expected) {
+                assertEquals(color.toArgb(), resources.getColor(resource))
+            }
+        }
+    }
+
+    private fun colorScheme(darkTheme: Boolean): ColorScheme = themeColors(darkTheme).first
+
+    private fun themeColors(darkTheme: Boolean): Pair<ColorScheme, RowToolColors> {
         val controller = Robolectric.buildActivity(ComponentActivity::class.java).setup()
         val activity = controller.get()
-        lateinit var colors: ColorScheme
+        lateinit var colors: Pair<ColorScheme, RowToolColors>
         try {
             activity.setContent {
                 RowToolTheme(darkTheme = darkTheme) {
-                    colors = MaterialTheme.colorScheme
+                    colors = MaterialTheme.colorScheme to MaterialTheme.rowToolColors
                 }
             }
             shadowOf(activity.mainLooper).idle()

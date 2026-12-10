@@ -1,5 +1,7 @@
 package com.finnvek.rowtool.ui.screens.counter
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -8,6 +10,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -23,6 +27,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -34,7 +39,7 @@ import com.finnvek.rowtool.domain.model.AdditionalCounter
 import com.finnvek.rowtool.domain.model.CounterConstants
 import com.finnvek.rowtool.domain.model.CounterMutation
 import com.finnvek.rowtool.ui.RowToolDropdownMenuItem
-import com.finnvek.rowtool.ui.ordinaryDialogActionColors
+import com.finnvek.rowtool.ui.secondaryDialogActionColors
 import com.finnvek.rowtool.ui.theme.RowToolDimens
 
 data class AdditionalCounterActions(
@@ -74,7 +79,7 @@ internal fun AdditionalCountersSection(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             }
         }
-        TextButton(onClick = actions.onAdd, enabled = enabled, colors = ordinaryDialogActionColors()) {
+        TextButton(onClick = actions.onAdd, enabled = enabled, colors = secondaryDialogActionColors()) {
             Text(stringResource(R.string.additional_add))
         }
     }
@@ -107,7 +112,7 @@ private fun AdditionalCounterRow(
             TextButton(
                 onClick = { actions.onSetCount(counter.id) },
                 enabled = enabled,
-                colors = ordinaryDialogActionColors(),
+                colors = secondaryDialogActionColors(),
                 modifier = Modifier.heightIn(min = RowToolDimens.MinimumTouchSize).semantics { contentDescription = editDescription },
             ) {
                 Text(
@@ -118,17 +123,15 @@ private fun AdditionalCounterRow(
                 )
             }
             if (!counter.followsMain) {
-                CounterImageButton(
-                    imageRes = R.drawable.counter_minus_button,
+                AdditionalCounterStepButton(
+                    increment = false,
                     contentDescription = stringResource(R.string.additional_decrement, counter.name),
-                    layout = CounterButtonLayout(visualSize = 48.dp, touchSize = 56.dp),
                     enabled = enabled && counter.count > CounterConstants.MIN_COUNT,
                     onClick = { actions.onDecrement(counter.id) },
                 )
-                CounterImageButton(
-                    imageRes = R.drawable.counter_plus_button,
+                AdditionalCounterStepButton(
+                    increment = true,
                     contentDescription = stringResource(R.string.additional_increment, counter.name),
-                    layout = CounterButtonLayout(visualSize = 48.dp, touchSize = 56.dp),
                     enabled = enabled && counter.count < CounterConstants.MAX_COUNT,
                     onClick = { actions.onIncrement(counter.id) },
                 )
@@ -160,6 +163,36 @@ private fun AdditionalCounterMenu(
             RowToolDropdownMenuItem(stringResource(R.string.action_delete), R.drawable.ic_delete) {
                 expanded = false
                 actions.onDelete(counter.id)
+            }
+        }
+    }
+}
+
+@Composable
+private fun AdditionalCounterStepButton(
+    increment: Boolean,
+    contentDescription: String,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val accent = if (increment) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    val color = accent.copy(alpha = if (enabled) 1f else 0.38f)
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier.size(56.dp).semantics { this.contentDescription = contentDescription },
+    ) {
+        Box(
+            modifier = Modifier.size(42.dp).border(2.dp, color, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(Modifier.size(20.dp)) {
+                val halfLine = size.width * 0.38f
+                val stroke = 2.dp.toPx()
+                drawLine(color, center.copy(x = center.x - halfLine), center.copy(x = center.x + halfLine), stroke, StrokeCap.Round)
+                if (increment) {
+                    drawLine(color, center.copy(y = center.y - halfLine), center.copy(y = center.y + halfLine), stroke, StrokeCap.Round)
+                }
             }
         }
     }

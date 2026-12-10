@@ -10,3 +10,6 @@ internal val RowToolShapes =
         medium = RoundedCornerShape(12.dp),
         large = RoundedCornerShape(16.dp),
     )
+
+/** Shared corner shape for RowTool text input fields. */
+internal val RowToolInputShape = RoundedCornerShape(14.dp)

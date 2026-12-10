@@ -28,8 +28,11 @@ import com.finnvek.rowtool.R
 import com.finnvek.rowtool.domain.model.AdditionalCounter
 import com.finnvek.rowtool.domain.model.ProjectValidation
 import com.finnvek.rowtool.domain.model.ProjectValidationError
-import com.finnvek.rowtool.ui.ordinaryDialogActionColors
+import com.finnvek.rowtool.ui.confirmDialogActionColors
+import com.finnvek.rowtool.ui.editorTextFieldColors
+import com.finnvek.rowtool.ui.secondaryDialogActionColors
 import com.finnvek.rowtool.ui.theme.RowToolDimens
+import com.finnvek.rowtool.ui.theme.RowToolInputShape
 
 @Composable
 internal fun AdditionalCounterEditorDialog(
@@ -57,6 +60,7 @@ internal fun AdditionalCounterEditorDialog(
                     enabled = !isSaving,
                     label = { Text(stringResource(R.string.additional_name)) },
                     isError = errors.isNotEmpty(),
+                    shape = RowToolInputShape,
                     colors = editorTextFieldColors(),
                     supportingText = {
                         when {
@@ -97,11 +101,11 @@ internal fun AdditionalCounterEditorDialog(
             TextButton(
                 onClick = { onSave(ProjectValidation.normalizeName(name), followsMain) },
                 enabled = errors.isEmpty() && !isSaving,
-                colors = ordinaryDialogActionColors(),
+                colors = confirmDialogActionColors(),
             ) { Text(stringResource(R.string.action_save)) }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, enabled = !isSaving, colors = ordinaryDialogActionColors()) {
+            TextButton(onClick = onDismiss, enabled = !isSaving, colors = secondaryDialogActionColors()) {
                 Text(stringResource(R.string.action_cancel))
             }
         },

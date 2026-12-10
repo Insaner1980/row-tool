@@ -34,8 +34,10 @@ import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.finnvek.rowtool.R
-import com.finnvek.rowtool.ui.ordinaryDialogActionColors
+import com.finnvek.rowtool.ui.confirmDialogActionColors
+import com.finnvek.rowtool.ui.secondaryDialogActionColors
 import com.finnvek.rowtool.ui.theme.RowToolDimens
+import com.finnvek.rowtool.ui.theme.rowToolColors
 import com.finnvek.rowtool.widget.requestWidgetUpdate
 
 @Composable
@@ -61,7 +63,7 @@ internal fun LanguageSetting() {
             failed = false
         },
     )
-    if (refreshFailed) Text(stringResource(R.string.language_widget_error), color = MaterialTheme.colorScheme.error)
+    if (refreshFailed) Text(stringResource(R.string.language_widget_error), color = MaterialTheme.rowToolColors.errorText)
     pending?.let { choice ->
         LanguageDialog(
             actual = actual,
@@ -123,7 +125,7 @@ internal fun LanguageDialog(
         title = { Text(stringResource(R.string.settings_language)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(RowToolDimens.Space8)) {
-                if (failed) Text(stringResource(R.string.language_error), color = MaterialTheme.colorScheme.error)
+                if (failed) Text(stringResource(R.string.language_error), color = MaterialTheme.rowToolColors.errorText)
                 LazyColumn(Modifier.heightIn(max = 320.dp).selectableGroup()) {
                     items(choices, key = { it }) { tag ->
                         Row(
@@ -147,13 +149,13 @@ internal fun LanguageDialog(
             TextButton(
                 onClick = onApply,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("language-apply"),
-                colors = ordinaryDialogActionColors(),
+                colors = confirmDialogActionColors(),
             ) {
                 Text(stringResource(R.string.language_apply))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp), colors = ordinaryDialogActionColors()) {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp), colors = secondaryDialogActionColors()) {
                 Text(stringResource(R.string.action_cancel))
             }
         },

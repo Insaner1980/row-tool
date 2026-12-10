@@ -5,6 +5,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 
 private val DarkColorScheme =
@@ -84,15 +86,23 @@ private val LightColorScheme =
         inversePrimary = DarkPrimaryContainer,
     )
 
+// Extend MaterialTheme with RowTool's semantic colors for both theme modes.
+private val LocalRowToolColors = staticCompositionLocalOf { LightRowToolColors }
+
+internal val MaterialTheme.rowToolColors: RowToolColors
+    @Composable get() = LocalRowToolColors.current
+
 @Composable
 fun RowToolTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     content: @Composable () -> Unit,
 ) {
-    MaterialTheme(
-        colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
-        typography = RowToolTypography,
-        shapes = RowToolShapes,
-        content = content,
-    )
+    CompositionLocalProvider(LocalRowToolColors provides if (darkTheme) DarkRowToolColors else LightRowToolColors) {
+        MaterialTheme(
+            colorScheme = if (darkTheme) DarkColorScheme else LightColorScheme,
+            typography = RowToolTypography,
+            shapes = RowToolShapes,
+            content = content,
+        )
+    }
 }

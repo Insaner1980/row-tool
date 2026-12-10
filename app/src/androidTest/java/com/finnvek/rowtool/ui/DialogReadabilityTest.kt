@@ -38,10 +38,12 @@ import androidx.datastore.preferences.core.emptyPreferences
 import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
+import com.finnvek.rowtool.R
 import com.finnvek.rowtool.data.local.RowToolDatabase
 import com.finnvek.rowtool.data.preferences.PreferencesRepository
 import com.finnvek.rowtool.data.repository.BackupRepository
 import com.finnvek.rowtool.data.repository.CounterRepository
+import com.finnvek.rowtool.domain.model.CounterConstants
 import com.finnvek.rowtool.domain.model.CounterProject
 import com.finnvek.rowtool.domain.model.CounterUnit
 import com.finnvek.rowtool.ui.screens.counter.CountEditorDialog
@@ -52,6 +54,7 @@ import com.finnvek.rowtool.ui.screens.projects.ProjectsViewModel
 import com.finnvek.rowtool.ui.screens.settings.SettingsRoute
 import com.finnvek.rowtool.ui.screens.settings.SettingsViewModel
 import com.finnvek.rowtool.ui.theme.RowToolTheme
+import com.finnvek.rowtool.ui.theme.rowToolColors
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -79,6 +82,8 @@ class DialogReadabilityTest(
     private lateinit var preferences: PreferencesRepository
     private lateinit var project: CounterProject
     private lateinit var colors: ColorScheme
+    private var confirmColor = Color.Unspecified
+    private var fieldFill = Color.Unspecified
     private var dialogSurface = Color.Unspecified
 
     @Before
@@ -117,7 +122,11 @@ class DialogReadabilityTest(
         composeRule.waitUntil(5_000) { field.fetchSemanticsNode().config[SemanticsProperties.Focused] }
         field.assertIsFocused()
         assertEquals(TextRange(0, 1), field.fetchSemanticsNode().config[SemanticsProperties.TextSelectionRange])
-        assertText("Count", colors.secondary, dialogSurface)
+        assertText("Count", colors.onSurfaceVariant, dialogSurface)
+        val fieldPixels = field.captureToImage().toPixelMap()
+        val renderedFill = fieldPixels[fieldPixels.width * 3 / 4, fieldPixels.height / 2]
+        assertEquals("Count field fill", fieldFill, renderedFill)
+        assertText("5", colors.onSurface, renderedFill)
         assertAction("Save", destructive = false)
         capture("count-focused")
         for (invalid in listOf("", "-1", "1000000", "abc")) {
@@ -126,7 +135,9 @@ class DialogReadabilityTest(
             assertNull(saved)
         }
         assertText("Count", colors.onErrorContainer, dialogSurface)
-        assertText("Enter a whole number from 0 to 999,999.", colors.onErrorContainer, dialogSurface)
+        val rangeError =
+            composeRule.activity.getString(R.string.counter_set_error, CounterConstants.MIN_COUNT, CounterConstants.MAX_COUNT)
+        assertText(rangeError, colors.onErrorContainer, dialogSurface)
         assertTrue(contrast(colors.onErrorContainer, colors.errorContainer) >= 4.5f)
         capture("count-error")
         field.performTextReplacement("0")
@@ -201,6 +212,8 @@ class DialogReadabilityTest(
             DeviceConfigurationOverride(DeviceConfigurationOverride.DarkMode(darkTheme)) {
                 RowToolTheme(darkTheme = darkTheme) {
                     colors = MaterialTheme.colorScheme
+                    confirmColor = MaterialTheme.rowToolColors.dialogConfirm
+                    fieldFill = MaterialTheme.rowToolColors.inputFill
                     dialogSurface = AlertDialogDefaults.containerColor
                     content()
                 }
@@ -220,10 +233,10 @@ class DialogReadabilityTest(
         destructive: Boolean,
     ) {
         composeRule.waitForIdle()
-        val foreground = if (destructive) colors.onErrorContainer else colors.secondary
+        val foreground = if (destructive) colors.onErrorContainer else confirmColor
         val background = if (destructive) colors.errorContainer else dialogSurface
         assertText(label, foreground, background)
-        assertText("Cancel", colors.secondary, dialogSurface)
+        assertText("Cancel", colors.onSurfaceVariant, dialogSurface)
         if (destructive) {
             composeRule.captureDiagnostic("action-$label-$darkTheme")
             val pixels = composeRule.onNodeWithText(label).captureToImage().toPixelMap()

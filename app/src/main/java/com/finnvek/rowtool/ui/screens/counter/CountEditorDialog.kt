@@ -25,7 +25,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import com.finnvek.rowtool.R
 import com.finnvek.rowtool.domain.model.CounterConstants
-import com.finnvek.rowtool.ui.ordinaryDialogActionColors
+import com.finnvek.rowtool.ui.confirmDialogActionColors
+import com.finnvek.rowtool.ui.editorTextFieldColors
+import com.finnvek.rowtool.ui.secondaryDialogActionColors
+import com.finnvek.rowtool.ui.theme.RowToolInputShape
 
 @Composable
 fun CountEditorDialog(
@@ -59,6 +62,7 @@ fun CountEditorDialog(
                     label = { Text(stringResource(R.string.counter_set_label)) },
                     singleLine = true,
                     isError = !valid,
+                    shape = RowToolInputShape,
                     colors = editorTextFieldColors(),
                     supportingText = {
                         if (!valid) Text(stringResource(R.string.counter_set_error, CounterConstants.MIN_COUNT, CounterConstants.MAX_COUNT))
@@ -76,7 +80,7 @@ fun CountEditorDialog(
         confirmButton = {
             TextButton(
                 enabled = valid && !isSaving,
-                colors = ordinaryDialogActionColors(),
+                colors = confirmDialogActionColors(),
                 onClick = { parsed?.let(onSave) },
             ) {
                 Text(stringResource(R.string.action_save))
@@ -86,7 +90,7 @@ fun CountEditorDialog(
             TextButton(
                 onClick = onDismiss,
                 enabled = !isSaving,
-                colors = ordinaryDialogActionColors(),
+                colors = secondaryDialogActionColors(),
             ) {
                 Text(stringResource(R.string.action_cancel))
             }

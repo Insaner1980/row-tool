@@ -2,6 +2,8 @@ package com.finnvek.rowtool.ui.screens.counter
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,6 +18,7 @@ import com.finnvek.rowtool.RowToolApplication
 import com.finnvek.rowtool.domain.model.CounterMutation
 import com.finnvek.rowtool.domain.model.CounterUnit
 import com.finnvek.rowtool.ui.PrepareApplicationStateRule
+import com.finnvek.rowtool.ui.waitForCounterHeading
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -45,9 +48,9 @@ class RepeatSettingsSaveTest {
     fun menuOpensDisabledRepeatAndFailedSaveKeepsDraftUntilRetryAfterRestoration() {
         val restoration = StateRestorationTester(composeRule)
         restoration.setContent { RecoveryCounterRoute(projectId, container) }
-        composeRule.waitUntil(5_000) { composeRule.onAllNodesWithText("REPEAT").fetchSemanticsNodes().isNotEmpty() }
+        composeRule.waitForCounterHeading("Repeat")
         composeRule.onNodeWithContentDescription("More options").performClick()
-        composeRule.onNodeWithText("Repeat").performClick()
+        composeRule.onNode(hasText("Repeat") and hasClickAction()).performClick()
         composeRule.onNodeWithText("Track a repeat").performClick()
         composeRule.onNodeWithText("Repeat length").performScrollTo().performTextInput("8")
         composeRule.onNodeWithText("Start at next count").performScrollTo().performClick()

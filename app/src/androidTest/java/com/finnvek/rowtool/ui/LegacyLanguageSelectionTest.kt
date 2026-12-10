@@ -8,7 +8,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -48,7 +47,7 @@ class LegacyLanguageSelectionTest {
 
     @Test fun systemCancelFinnishSameChoiceAndSystemAgain() {
         val before = runBlocking { container.counterRepository.getProject(projectId) }
-        compose.waitUntil(5000) { compose.onAllNodesWithText("LEGACY LANGUAGE PROJECT").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForCounterHeading("Legacy language project")
         compose.onNodeWithContentDescription("Settings").performClick()
         compose.onNodeWithText("Language").performClick()
         compose.onNode(hasText("System default") and isSelectable() and hasAnyAncestor(isDialog())).assertIsSelected()
@@ -76,7 +75,7 @@ class LegacyLanguageSelectionTest {
         awaitLocale("en")
         assertEquals("", AppCompatDelegate.getApplicationLocales().toLanguageTags())
         compose.onNodeWithContentDescription("Back").performClick()
-        compose.onNodeWithText("LEGACY LANGUAGE PROJECT").assertIsDisplayed()
+        compose.onNode(counterHeading("Legacy language project")).assertIsDisplayed()
         assertEquals(before, runBlocking { container.counterRepository.getProject(projectId) })
     }
 

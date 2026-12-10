@@ -38,7 +38,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
@@ -53,8 +52,12 @@ import com.finnvek.rowtool.data.repository.ProjectNoteStore
 import com.finnvek.rowtool.domain.model.ProjectNoteRules
 import com.finnvek.rowtool.ui.RowToolConfirmationDialog
 import com.finnvek.rowtool.ui.destructiveDialogActionColors
-import com.finnvek.rowtool.ui.ordinaryDialogActionColors
+import com.finnvek.rowtool.ui.editorTextFieldColors
+import com.finnvek.rowtool.ui.primaryTextActionColors
+import com.finnvek.rowtool.ui.secondaryDialogActionColors
 import com.finnvek.rowtool.ui.theme.RowToolDimens
+import com.finnvek.rowtool.ui.theme.RowToolInputShape
+import com.finnvek.rowtool.ui.theme.rowToolColors
 import java.text.NumberFormat
 
 @Composable
@@ -134,8 +137,8 @@ private fun NoteEditorContent(
                 TextButton(
                     onClick = actions.onSave,
                     enabled = !state.saving,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("note-save"),
-                    colors = ordinaryDialogActionColors(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = RowToolDimens.MinimumTouchSize).testTag("note-save"),
+                    colors = primaryTextActionColors(),
                 ) { Text(stringResource(R.string.action_save)) }
             }
         }
@@ -176,6 +179,9 @@ private fun ColumnScope.NoteEditorBody(
         value = state.text,
         onValueChange = onText,
         modifier = Modifier.fillMaxWidth().testTag("note-text"),
+        textStyle = MaterialTheme.typography.bodyLarge,
+        shape = RowToolInputShape,
+        colors = editorTextFieldColors(),
         label = { Text(stringResource(R.string.note_text)) },
         readOnly = state.readOnly || state.saving,
         minLines = 8,
@@ -183,7 +189,7 @@ private fun ColumnScope.NoteEditorBody(
     )
     if (!state.readOnly) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("note-attach").toggleable(
+            Modifier.fillMaxWidth().heightIn(min = RowToolDimens.MinimumTouchSize).testTag("note-attach").toggleable(
                 value = state.attachCount,
                 enabled = !state.saving,
                 role = Role.Checkbox,
@@ -199,7 +205,7 @@ private fun ColumnScope.NoteEditorBody(
             TextButton(
                 onClick = onDelete,
                 enabled = !state.saving,
-                modifier = Modifier.heightIn(min = 48.dp).testTag("note-delete"),
+                modifier = Modifier.heightIn(min = RowToolDimens.MinimumTouchSize).testTag("note-delete"),
                 colors = destructiveDialogActionColors(),
             ) { Text(stringResource(R.string.action_delete)) }
         }
@@ -248,7 +254,7 @@ private fun NoteEditorError(error: NoteError?) {
     val locale = LocalConfiguration.current.locales[0]
     Text(
         stringResource(resource, NumberFormat.getIntegerInstance(locale).format(ProjectNoteRules.MAX_CODE_POINTS)),
-        color = MaterialTheme.colorScheme.error,
+        color = MaterialTheme.rowToolColors.errorText,
     )
 }
 
@@ -257,7 +263,9 @@ private fun NoteAction(
     label: Int,
     onClick: () -> Unit,
 ) {
-    TextButton(onClick, modifier = Modifier.heightIn(min = 48.dp), colors = ordinaryDialogActionColors()) { Text(stringResource(label)) }
+    TextButton(onClick, modifier = Modifier.heightIn(min = RowToolDimens.MinimumTouchSize), colors = secondaryDialogActionColors()) {
+        Text(stringResource(label))
+    }
 }
 
 @Composable

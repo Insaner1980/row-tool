@@ -1,6 +1,7 @@
 package com.finnvek.rowtool.ui.screens.projects
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -14,14 +15,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -37,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -54,7 +56,10 @@ import com.finnvek.rowtool.ui.RowToolDropdownMenuItem
 import com.finnvek.rowtool.ui.RowToolSectionHeadingText
 import com.finnvek.rowtool.ui.screens.counter.CounterButtonLayout
 import com.finnvek.rowtool.ui.screens.counter.CounterImageButton
+import com.finnvek.rowtool.ui.theme.ProjectCardCountStyle
+import com.finnvek.rowtool.ui.theme.ProjectCardTitleStyle
 import com.finnvek.rowtool.ui.theme.RowToolDimens
+import com.finnvek.rowtool.ui.theme.rowToolColors
 
 data class ProjectsScreenState(
     val activeProjects: List<CounterProject>,
@@ -81,6 +86,8 @@ data class ProjectsScreenActions(
     val onSettings: () -> Unit,
     val project: ProjectCardActions,
 )
+
+private val ProjectListSpacing = 10.dp
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -110,13 +117,14 @@ fun ProjectsScreenContent(
             )
         },
         floatingActionButton = {
-            if (state.activeProjects.isNotEmpty() || state.archivedProjects.isNotEmpty()) {
+            if (!state.isLoading && (state.activeProjects.isNotEmpty() || state.archivedProjects.isNotEmpty())) {
                 CounterImageButton(
                     imageRes = R.drawable.counter_plus_button,
                     contentDescription = stringResource(R.string.action_new_project),
                     layout = CounterButtonLayout(visualSize = 64.dp, touchSize = 72.dp),
                     enabled = true,
                     onClick = actions.onNewProject,
+                    modifier = Modifier.background(MaterialTheme.rowToolColors.projectAction, CircleShape),
                 )
             }
         },
@@ -171,11 +179,12 @@ private fun ProjectsList(
                 .fillMaxWidth(),
         contentPadding =
             PaddingValues(
-                start = RowToolDimens.PhoneHorizontalPadding,
-                end = RowToolDimens.PhoneHorizontalPadding,
+                start = RowToolDimens.Space16,
+                end = RowToolDimens.Space16,
                 top = RowToolDimens.Space12,
                 bottom = 104.dp,
             ),
+        verticalArrangement = Arrangement.spacedBy(ProjectListSpacing),
     ) {
         activeProjectItems(state.activeProjects, actions.project)
         archivedProjectItems(
@@ -198,11 +207,8 @@ private fun LazyListScope.activeProjectItems(
             modifier = Modifier.padding(top = RowToolDimens.Space20, bottom = RowToolDimens.Space8),
         )
     }
-    itemsIndexed(projects, key = { _, project -> project.id }) { index, project ->
+    items(projects, key = { it.id }) { project ->
         ProjectRow(project = project, actions = actions)
-        if (index < projects.lastIndex) {
-            ProjectDivider()
-        }
     }
 }
 
@@ -222,13 +228,10 @@ private fun LazyListScope.archivedProjectItems(
     }
     item {
         AnimatedVisibility(visible = expanded) {
-            Column {
-                projects.forEachIndexed { index, project ->
+            Column(verticalArrangement = Arrangement.spacedBy(ProjectListSpacing)) {
+                projects.forEach { project ->
                     key(project.id) {
                         ProjectRow(project = project, actions = actions)
-                        if (index < projects.lastIndex) {
-                            ProjectDivider()
-                        }
                     }
                 }
             }
@@ -329,6 +332,8 @@ private fun ProjectRow(
         modifier =
             modifier
                 .fillMaxWidth()
+                .clip(MaterialTheme.shapes.large)
+                .background(MaterialTheme.rowToolColors.projectCard)
                 .testTag("project-${project.id}")
                 .semantics {
                     // Preserve the former Card surface's accessibility container.
@@ -340,7 +345,12 @@ private fun ProjectRow(
                     } else {
                         Modifier.clickable(role = Role.Button) { actions.onOpen(project) }
                     },
-                ).padding(vertical = 14.dp),
+                ).padding(
+                    start = RowToolDimens.Space16,
+                    end = RowToolDimens.Space12,
+                    top = RowToolDimens.Space12,
+                    bottom = RowToolDimens.Space12,
+                ),
         verticalAlignment = Alignment.Top,
     ) {
         ProjectSummary(project = project, modifier = Modifier.weight(1f))
@@ -354,14 +364,6 @@ private fun ProjectRow(
 }
 
 @Composable
-private fun ProjectDivider() {
-    HorizontalDivider(
-        thickness = 1.dp,
-        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f),
-    )
-}
-
-@Composable
 private fun ProjectSummary(
     project: CounterProject,
     modifier: Modifier = Modifier,
@@ -372,7 +374,8 @@ private fun ProjectSummary(
     ) {
         Text(
             text = project.name,
-            style = MaterialTheme.typography.titleLarge,
+            style = ProjectCardTitleStyle,
+            color = MaterialTheme.colorScheme.onSurface,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
@@ -395,8 +398,8 @@ private fun ProjectSummary(
                         )
                     }
                 },
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.secondary,
+            style = ProjectCardCountStyle,
+            color = MaterialTheme.colorScheme.onSurface,
         )
         project.targetCount?.let { target ->
             Text(
