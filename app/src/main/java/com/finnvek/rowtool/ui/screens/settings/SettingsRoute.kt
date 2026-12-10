@@ -18,7 +18,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.finnvek.rowtool.R
 import com.finnvek.rowtool.ui.destructiveDialogActionColors
-import com.finnvek.rowtool.ui.ordinaryDialogActionColors
+import com.finnvek.rowtool.ui.secondaryDialogActionColors
 import com.finnvek.rowtool.ui.theme.RowToolDimens
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -141,7 +141,7 @@ fun SettingsRoute(
             dismissButton = {
                 TextButton(
                     onClick = viewModel::dismissImport,
-                    colors = ordinaryDialogActionColors(),
+                    colors = secondaryDialogActionColors(),
                 ) {
                     Text(stringResource(R.string.action_cancel))
                 }

@@ -63,18 +63,18 @@ class HistoryNavigationTest {
         compose.activityRule.scenario.recreate()
         compose.onNodeWithText("History work").assertIsDisplayed()
         compose.onNodeWithTag("history-back").performClick()
-        compose.onNodeWithText("HISTORY WORK").assertIsDisplayed()
+        compose.onNode(counterHeading("History work")).assertIsDisplayed()
         compose.onNodeWithContentDescription("More options").performClick()
         compose.onNodeWithText(title).performClick()
         Espresso.pressBack()
-        compose.onNodeWithText("HISTORY WORK").assertIsDisplayed()
+        compose.onNode(counterHeading("History work")).assertIsDisplayed()
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithText("ACTIVE PROJECTS").assertIsDisplayed()
         compose.onNodeWithTag("history-screen").assertDoesNotExist()
     }
 
     @Test fun projectsAndArchivedHistoryDoNotActivateOrWrite() {
-        waitForCounter()
+        compose.waitForCounterHeading("History work")
         compose.onNodeWithContentDescription("Back").performClick()
         compose.onNodeWithContentDescription("Options for History work").performClick()
         compose.onNodeWithText(title).performClick()
@@ -179,14 +179,12 @@ class HistoryNavigationTest {
     }
 
     private fun openCounterHistory() {
-        waitForCounter()
+        compose.waitForCounterHeading("History work")
         compose.onNodeWithContentDescription("More options").performClick()
         compose.onNodeWithText(title).performClick()
         waitForTag("history-list")
         compose.waitUntil(5000) { compose.onAllNodesWithTag("history-loading").fetchSemanticsNodes().isEmpty() }
     }
-
-    private fun waitForCounter() = waitForText("HISTORY WORK")
 
     private fun waitForText(text: String) {
         compose.waitUntil(5000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }

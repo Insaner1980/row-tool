@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.rowtool.RowToolApplication
+import com.finnvek.rowtool.ui.waitForCounterHeading
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -34,7 +35,7 @@ class AdditionalCounterSaveTest {
     fun databaseFailureRetainsNewCounterDraftUntilSuccessfulRetryAfterRestoration() {
         val restoration = StateRestorationTester(composeRule)
         restoration.setContent { RecoveryCounterRoute(projectId, container) }
-        composeRule.waitUntil(5_000) { composeRule.onAllNodesWithText("RECOVERY").fetchSemanticsNodes().isNotEmpty() }
+        composeRule.waitForCounterHeading("Recovery")
         composeRule.onNodeWithText("Add counter").performScrollTo().performClick()
         composeRule.onNodeWithText("Counter name").performTextInput("Sleeve")
         container.database.openHelper.writableDatabase.execSQL(

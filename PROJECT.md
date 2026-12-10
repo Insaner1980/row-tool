@@ -524,7 +524,7 @@ Production Kotlin paths abbreviated as `data/`, `domain/`, `ui/`, `MainActivity.
 | Gradle module | `:app` |
 | Namespace / application ID | `com.finnvek.rowtool` |
 | Version | `versionCode 1`, `versionName 1.0.0` |
-| Android SDK | `minSdk 29`, `compileSdk 37`, `targetSdk 37` |
+| Android SDK | `minSdk 29`, `compileSdk 37.2`, `targetSdk 37` |
 | Java source/target and Kotlin JVM target | 17 |
 | Business model | Store documentation describes a paid Play download; implementation has no billing, subscription, trial, ads, or feature gates. Actual store configuration/publication is external. |
 | Supported platform | Android 10/API 29 and later; no non-Android application target |
@@ -547,19 +547,19 @@ The UI follows a Route/Content split. `ProjectsRoute`, `CounterRoute`, and `Sett
 
 | Component | Declared version |
 |---|---|
-| Gradle wrapper | 9.7.1 |
-| Android Gradle Plugin | 9.4.0 |
-| Kotlin / Compose plugin | 2.4.20 |
-| KSP | 2.3.11 |
-| Compose BOM | 2026.09.00 |
+| Gradle wrapper | 9.9.2 |
+| Android Gradle Plugin | 9.5.2 |
+| Kotlin / Compose plugin | 2.4.21 |
+| KSP | 2.3.14 |
+| Compose BOM | 2026.11.01 |
 | Activity Compose | 1.13.0 |
-| AndroidX Core | 1.19.0 |
-| Lifecycle | 2.11.0 |
-| Navigation Compose | 2.10.1 |
+| AndroidX Core | 1.19.1 |
+| Lifecycle | 2.11.1 |
+| Navigation Compose | 2.10.2 |
 | Room | 2.8.5 |
-| Preferences DataStore | 1.2.1 |
+| Preferences DataStore | 1.3.0 |
 | SplashScreen | 1.2.0 |
-| Kotlin serialization | 1.11.0 |
+| Kotlin serialization | 1.13.0 |
 | Coroutines | 1.11.0 |
 
 The version catalog at `gradle/libs.versions.toml` is authoritative for dependency and plugin versions. `app/build.gradle.kts` is authoritative for Android SDK levels, application identity, Java compatibility, lint, Room schema export, and release shrinking.
@@ -917,7 +917,7 @@ Explicit mappings from `Color.kt` and `Theme.kt`; values are opaque RGB hex. Rol
 
 ### Typography, shapes, and previews
 
-All 15 typography styles use the bundled variable Outfit font at `app/src/main/res/font/outfit.ttf`. `Type.kt` creates OptionalLocal font entries with explicit variation weights 400/500/600/700/800, each paired with a device `sans-serif` fallback. No downloadable font provider is used. ExtraBold 800 is available in the family but no configured typography style requests it. Custom line heights are not specified.
+All 15 typography styles use the five bundled Barlow Semi Condensed fonts under `app/src/main/res/font/`. `Type.kt` registers weights 400, 500, 600, 700 and 800 as OptionalLocal, each paired with a device `sans-serif` fallback at the same weight. The SIL Open Font License is packaged under `app/src/main/assets/licenses/`. No downloadable font provider is used. ExtraBold 800 is available in the family but no configured typography style requests it. Custom line heights are not specified.
 
 | Style | Weight | Size sp | Letter spacing sp |
 |---|---|---|---|
@@ -949,11 +949,11 @@ There are **100 string keys and 8 plural groups in each of 11 locale resource fi
 
 Six limit messages are formatted at the call site instead of embedding independent bounds: `backup_import_too_large` receives `BackupCodec.MAX_BACKUP_MIB`; `project_name_too_long`, `project_target_error`, and `project_repeat_error` receive `ProjectValidation` limits (with target maximum from `CounterConstants.MAX_COUNT`); `counter_set_error` and `counter_max_reached` receive `CounterConstants.MIN_COUNT`/`MAX_COUNT` as applicable. All 11 catalogs retain the same placeholders. Android resource formatting localizes the grouped large-count placeholders (`%,d`) for target/set/maximum messages; the MiB/name/repeat values use ordinary integer placeholders. Base `project_name_too_long` alone has a narrow `tools:ignore="PluralsCandidate"` because its numeric argument is the fixed validation bound 60, not a varying quantity needing plural selection. This is not a general plurals policy. `LimitMessageResourcesTest` substitutes deliberately different bounds in every locale and checks argument use, localized grouping, and absence of unresolved/old literal limits.
 
-Counter count and target use `NumberFormat.getIntegerInstance()` remembered against configuration; project list counts/summaries and repeat text use Android string/plural formatting. Count input uses plain `Long.toString()` and Kotlin number parsing rather than parsing locale-specific grouping separators. Import preview dates use device-locale/time-zone DateFormat; exported filenames are `rowtool-backup-YYYY-MM-DD.json` using local ISO date. Counter title and Projects/Settings section capitalization use the first configuration locale, even when displayed resources fall back to another language. The Settings content test explicitly supplies Finnish regional fallback resources with Turkish casing; it does not prove automatic Finnish resource selection from `tr,fi`, which resolves to default English for this heading in the current APK because dependency assets include Turkish. This is not an additional supported Turkish translation. These formatting paths should be considered separately when reviewing locale behavior.
+Counter count and target use `NumberFormat.getIntegerInstance()` remembered against configuration; project list counts/summaries and repeat text use Android string/plural formatting. Count input uses plain `Long.toString()` and Kotlin number parsing rather than parsing locale-specific grouping separators. Import preview dates use device-locale/time-zone DateFormat; exported filenames are `rowtool-backup-YYYY-MM-DD.json` using local ISO date. The counter title preserves the entered project name. Projects and Settings section labels use the first configuration locale for uppercase even when the displayed resources fall back to another language. The Settings content test explicitly supplies Finnish regional fallback resources with Turkish casing; it does not prove automatic Finnish resource selection from `tr,fi`, which resolves to default English for this heading in the current APK because dependency assets include Turkish. This is not an additional supported Turkish translation. These formatting paths should be considered separately when reviewing locale behavior.
 
 The three root and packaged WebP pairs were SHA-256-compared and match. Vector action drawables include archive, back, delete, edit, expand, more, restore, and settings (24 dp); the old add vector is absent from the working tree; adaptive launcher definitions exist for regular/round icons, including API 33 monochrome support. Source manifest removes `androidx.profileinstaller.ProfileInstallReceiver` during merging. Launcher foreground reuses the plus WebP through an 18% inset drawable. Base adaptive icons suppress MonochromeLauncherIcon because API 33 variants provide the explicit monochrome plus silhouette. Day/night launcher and splash backgrounds are #E8E4D0/#1E1E12, and XML system_bar is #E8E4D0/#161610. Artwork is also used for Projects creation. Binary pair equality was checked in this task; this does not establish artwork licensing.
 
-Asset paths: root `counter_plus_button.webp`, `counter_minus_button.webp` and `counter_undo_button.webp` each have a same-named packaged copy under `app/src/main/res/drawable-nodpi/`. The font is `app/src/main/res/font/outfit.ttf`; launcher definitions are `app/src/main/res/mipmap-anydpi/` and `app/src/main/res/mipmap-anydpi-v33/`. The root artwork originals are not Android source-set resources.
+Asset paths: root `counter_plus_button.webp`, `counter_minus_button.webp` and `counter_undo_button.webp` each have a same-named packaged copy under `app/src/main/res/drawable-nodpi/`. Barlow Semi Condensed fonts are in `app/src/main/res/font/`. Launcher definitions are in `app/src/main/res/mipmap-anydpi/` and `app/src/main/res/mipmap-anydpi-v33/`. The root artwork originals are not Android source-set resources.
 
 ## Manifest and privacy boundary
 
@@ -971,7 +971,7 @@ The `app/src/debug/AndroidManifest.xml` overrides the Compose test host `android
 
 ## Build and verification commands
 
-Use JDK 21 for the full local build and test commands and Android SDK Platform 37. Application Java source/target compatibility and the Kotlin JVM target remain 17. The primary Android CI workflow also runs Gradle on Temurin JDK 21, while the CodeQL build runs on Temurin JDK 17. On Windows PowerShell:
+Use JDK 25 or 21 and Android SDK Platform 37.2 for local builds and tests. Application Java source/target compatibility and the Kotlin JVM target remain 17. Both CI workflows use Temurin JDK 25. On Windows PowerShell:
 
 ```powershell
 .\gradlew.bat :app:assembleDebug
@@ -996,7 +996,7 @@ Additional configured checks (run from repository root with the same JDK/SDK pre
 .\tools\tests\sonar-token.tests.ps1
 ```
 
-`ktlintFormat` is a source-mutating formatter, not a documentation verification command. JDK 21 is the repository-documented full build/test baseline; there is no Java toolchain block proving all Gradle tasks work on each other JDK. SDK path must be available through normal AGP configuration (for example ANDROID_HOME or local.properties), with platform 37 installed. Test coverage tasks explicitly opt out of configuration cache; use the shown flag to avoid relying on the global enabled default.
+`ktlintFormat` is a source-mutating formatter, not a documentation verification command. SDK path must be available through normal AGP configuration (for example ANDROID_HOME or local.properties), with platform 37.2 installed. Test coverage tasks explicitly opt out of configuration cache; use the shown flag to avoid relying on the global enabled default.
 
 Run device/emulator tests only when a target is available:
 
@@ -1013,7 +1013,7 @@ Release tasks are configured with code/resource shrinking:
 
 No release `signingConfig` or key reference is declared in the inspected build files; configure signing externally before treating an AAB as Play-ready. In a Git checkout, also run `git diff --check` before handoff.
 
-Test sources are split between host-side JUnit tests under `app/src/test/` and AndroidJUnit4/Compose device tests under `app/src/androidTest/`. The host suite includes pure domain/presentation tests plus Robolectric-backed Room, repository, DataStore, resource, and ViewModel tests. The device suite covers isolated screen semantics, lifecycle delivery, and full-activity navigation/persistence flows. `assembleDebugAndroidTest` compiles the device tests; `connectedDebugAndroidTest` or an explicit targeted `adb shell am instrument` command executes them. CI in `.github/workflows/android.yml` runs the debug build, host suite, debug lint, and Android-test compilation with JDK 21. These command descriptions do not assert a result for a run. Final local verification is recorded below. Instrumentation execution, helper regressions, and hosted CI are separate checks.
+Test sources are split between host-side JUnit tests under `app/src/test/` and AndroidJUnit4/Compose device tests under `app/src/androidTest/`. The host suite includes pure domain/presentation tests plus Robolectric-backed Room, repository, DataStore, resource, and ViewModel tests. The device suite covers isolated screen semantics, lifecycle delivery, and full-activity navigation/persistence flows. `assembleDebugAndroidTest` compiles the device tests; `connectedDebugAndroidTest` or an explicit targeted `adb shell am instrument` command executes them. CI in `.github/workflows/android.yml` runs the debug build, host suite, debug lint, and Android-test compilation with JDK 25. These command descriptions do not assert a result for a run. Final local verification is recorded below. Instrumentation execution, helper regressions, and hosted CI are separate checks.
 
 ## Test inventory and evidence limits
 
@@ -1152,10 +1152,10 @@ Two standalone PowerShell regression scripts exist: `tools/tests/android-check-r
 
 - `settings.gradle.kts` includes only `:app`; plugin repositories are Google, Maven Central, and Gradle Plugin Portal. Dependency repositories are Google/Maven Central with `FAIL_ON_PROJECT_REPOS`.
 - AGP supplies the built-in Kotlin compilation path; there is no separate `org.jetbrains.kotlin.android` plugin alias applied. Compose and serialization plugins are applied explicitly. Java/JVM target 17 is distinct from the JDK running Gradle.
-- `gradle.properties` configures `-Xmx3g`, UTF-8, configuration cache enabled, build cache disabled, AndroidX enabled, nontransitive R classes, and official Kotlin style. CI disables configuration cache on the command line. There is no assertion here that the CodeQL JDK 17 configuration passed against the current toolchain.
-- Wrapper distribution is `gradle-9.7.1-bin.zip` with a configured SHA-256 checksum, URL validation, 10-second network timeout, zero retries, and 500 ms retry backoff setting.
-- Dependency locking applies to all configurations. Root `settings-gradle.lockfile` and `app/gradle.lockfile` coexist with `gradle/verification-metadata.xml` and `gradle/verification-keyring.keys`. Verification enables metadata/signature checks with explicit trusted/ignored key configuration; do not equate this with every artifact having a verified publisher signature. The settings lock contains only an empty catalog configuration. The app lock records Compose UI 1.12.1, Material 3 1.4.0, Robolectric 4.17 and application Kotlin stdlib 2.4.20, while some tooling configurations retain older stdlib lines including 2.4.10. These are inspected lock entries, not a fresh dependency resolution.
-- Root buildscript resolution overrides jose4j to 0.9.6, Bouncy Castle `*-jdk18on` to 1.84, and jdom2 to 2.0.6.1. All-project configuration rules override Logback to 1.5.34, requested Netty 4.1.x to 4.1.137.Final, commons-lang3 to 3.20.0, HttpClient to 4.5.14, and Bouncy Castle `*-jdk18on` to 1.84. These are build resolution rules, not proof those libraries ship in the app.
+- `gradle.properties` configures `-Xmx3g`, UTF-8, configuration cache enabled, build cache disabled, AndroidX enabled, nontransitive R classes, and official Kotlin style. CI disables configuration cache on the command line.
+- Wrapper distribution is `gradle-9.9.2-bin.zip` with a configured SHA-256 checksum, URL validation, 10-second network timeout, zero retries, and 500 ms retry backoff setting.
+- Gradle locks resolved versions in `app/gradle.lockfile` and `settings-gradle.lockfile`. Artifact and metadata verification uses SHA-256 and trusted PGP keys. The application resolves Compose UI 1.13.0, Material 3 1.5.0 and Kotlin 2.4.21.
+- The root build pins Jackson 2.23.0 (except jackson-annotations), jsoup 1.24.1, jose4j 0.9.7, Bouncy Castle 1.87 and JDOM 2.0.6.1 on the buildscript classpath. Project configurations pin WorkManager 2.12.0, Logback 1.6.8, Netty 4.1.141.Final for 4.1 requests, Commons Lang 3.22.0, HttpClient 4.5.14 and Bouncy Castle 1.87.
 - Compose is enabled and BuildConfig generation disabled. Settings reads installed package version through PackageManager. Packaged resources exclude `/META-INF/{AL2.0,LGPL2.1}`. App-specific ProGuard rules are currently empty apart from a comment; release uses the optimized default rules.
 - `ui-tooling-preview` is an `implementation` dependency; interactive tooling and test manifest are `debugImplementation`. JUnit/Robolectric/coroutines-test are host-test dependencies; AndroidX test/Compose test/Room testing belong to androidTest. Room compiler is KSP. Security lint and Compose rules are check dependencies, not ordinary runtime implementation declarations.
 
@@ -1164,21 +1164,21 @@ Additional declared tool/test versions:
 | Component | Version |
 |---|---|
 | JUnit | 4.13.2 |
-| Robolectric | 4.17 |
+| Robolectric | 4.18.1 |
 | AndroidX Test Core / Runner | 1.7.0 / 1.7.0 |
 | AndroidX Test JUnit extension / Espresso | 1.3.0 / 3.7.0 |
 | ktlint Gradle plugin / engine | 14.2.0 / 1.8.0 |
 | Detekt | 2.0.0-alpha.6 (declared prerelease) |
-| Compose rules | 0.6.6 |
+| Compose rules | 0.6.8 |
 | Google Android security lints | 1.0.4 |
 | OWASP Dependency-Check | 13.0.0 |
-| Compose Stability Analyzer | 0.13.0 |
-| Sonar Gradle plugin | 7.5.0.8588 |
-| Explicit JaCoCo Ant instrumenter | 0.8.14 |
+| Compose Stability Analyzer | 0.15.0 |
+| Sonar Gradle plugin | 7.6.0.18749 |
+| Explicit JaCoCo Ant instrumenter | 0.8.16 |
 
 ### Coverage and static-check behavior
 
-Debug enables unit-test coverage. Custom `instrumentDataForCoverage` depends on `compileDebugKotlin`, reads `intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes`, and offline-instruments only `com/finnvek/rowtool/data/**/*.class` into `build/jacoco/data-classes` using JaCoCo Ant. `testDebugUnitTest` depends on this task and prepends the instrumented directory to its execution classpath. Every Gradle `Test` task adds `--add-opens=java.base/jdk.internal.access=ALL-UNNAMED`. The instrumenter registers compiled-class inputs and the instrumented-directory output and deletes/recreates that output when executing. It includes all data-package classes, with no further generated-class exclusion inside that fileset. The Ant configuration is `jacocoOfflineAnt`; AGP coverage and the explicit Ant artifacts are locked to 0.8.14. This is selective extra offline instrumentation for data classes, not a statement that only those packages appear in all coverage reports.
+Debug unit tests use JaCoCo 0.8.16. Before `testDebugUnitTest`, `instrumentDataForCoverage` instruments the data, domain and widget packages and AppLocaleStartup classes compiled by `compileDebugKotlin`. The test task places these classes first on its classpath so Robolectric exercises the instrumented code.
 
 Both task paths explicitly opt out of configuration-cache compatibility for their execution-time operations. This AGP output-path dependency matters when changing toolchains.
 
@@ -1246,9 +1246,9 @@ The following are **configured exceptions and their recorded expiry dates**, not
 | `config/dependency-check/suppressions.xml` | Two entries: pkg:maven/androidx.sqlite/sqlite-android@2.6.2 and sqlite-framework-android@2.6.2 → cpe:/a:sqlite:sqlite:2.6.2; recorded rationale distinguishes AndroidX version from SQLite engine version | 2026-11-09Z |
 | `config/dependency-check/suppressions.xml` | pkg:maven/com.github.skydoves/compose-stability-runtime-android@0.13.0 → cpe:/a:github:github:0.13.0; recorded rationale: unrelated GitHub server product | 2026-11-14Z |
 
-`app/lint.xml` contains no issue entries. README's AGP 9.3.2 line remains older than the catalog's 9.4.0; this reference follows the catalog. Neither file was changed in this documentation-only task.
+`app/lint.xml` contains no issue entries.
 
-No dated exception is expired as of 2026-09-14. `gradle/osv-scanner.toml` has no active vulnerability exceptions, and the former Kotlin stdlib 2.4.10 Dependency-Check suppression is absent. The catalog and application runtime lock use Kotlin 2.4.20; older Kotlin entries remain in tooling configurations.
+No dated exception is expired as of 2026-09-14. `gradle/osv-scanner.toml` has no active vulnerability exceptions, and the former Kotlin stdlib 2.4.10 Dependency-Check suppression is absent. The catalog and application runtime lock use Kotlin 2.4.21; older Kotlin entries remain in tooling configurations.
 
 Other source-level suppressions/opt-ins, without expiry:
 
@@ -1262,7 +1262,7 @@ Other source-level suppressions/opt-ins, without expiry:
 
 ### CI and repository-generated files
 
-Android CI in `.github/workflows/android.yml` runs on every push/pull request without branch/path filters, Ubuntu latest, contents-read permission and Temurin 21. Exact invocation: `./gradlew --no-daemon --no-configuration-cache :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest`. CodeQL runs on pushes/PRs targeting `main` and Mondays at 04:23 UTC, with Java/Kotlin manual debug build, Temurin 17, contents-read and security-events-write permissions. CodeQL's exact build is `./gradlew --no-daemon --no-configuration-cache :app:assembleDebug`; initialization selects java-kotlin/manual. Both disable checkout credential persistence and pin checkout, setup-java, setup-gradle and (CodeQL only) init/analyze actions to commit SHAs. Neither workflow runs connected device tests or publishes a signed release.
+Android CI in `.github/workflows/android.yml` runs on every push/pull request without branch/path filters, Ubuntu latest, contents-read permission and Temurin 25. Exact invocation: `./gradlew --no-daemon --no-configuration-cache :app:assembleDebug :app:testDebugUnitTest :app:lintDebug :app:assembleDebugAndroidTest`. CodeQL runs on pushes/PRs targeting `main` and Mondays at 04:23 UTC, with Java/Kotlin manual debug build, Temurin 25, contents-read and security-events-write permissions. CodeQL's exact build is `./gradlew --no-daemon --no-configuration-cache -Pkotlin.compiler.execution.strategy=in-process :app:assembleDebug`; initialization selects java-kotlin/manual. Both disable checkout credential persistence and pin checkout, setup-java, setup-gradle and (CodeQL only) init/analyze actions to commit SHAs. Neither workflow runs connected device tests or publishes a signed release.
 
 `.gitignore` excludes `.gradle`, IDE metadata, build directories, `local.properties`, captures/native build state, `reports`, and `.scannerwork`. A local ignored report is not committed evidence. Release signing configuration is absent; do not infer that generic ignore patterns protect every possible signing-key filename.
 
@@ -1283,7 +1283,7 @@ Android CI in `.github/workflows/android.yml` runs on every push/pull request wi
 | Projects UI | `ui/screens/projects/` |
 | Counter UI | `ui/screens/counter/` |
 | Settings and SAF flows | `ui/screens/settings/` |
-| Theme and font fallback | `ui/theme/`, `app/src/main/res/font/outfit.ttf`, `app/src/main/res/values/themes.xml`, `app/src/main/res/values-night/themes.xml` |
+| Theme and font fallback | `ui/theme/`, `app/src/main/res/font/`, `app/src/main/res/values/themes.xml`, `app/src/main/res/values-night/themes.xml` |
 | UI state/effect seams and platform ownership | `ui/RowToolApp.kt`, `ui/screens/*/*Route.kt`, `ui/screens/*/*ViewModel.kt`, `ui/screens/*/*Screen.kt` |
 | Shared UI dimensions and components | `ui/theme/RowToolDimens.kt`, `ui/RowToolDialogActionColors.kt`, `ui/RowToolSectionHeadingText.kt`, `ui/RowToolConfirmationDialog.kt`, `ui/RowToolDropdownMenuItem.kt`, `ui/screens/counter/CounterImageButton.kt` |
 | Localized text and locale declaration | `app/src/main/res/values*/`, `app/src/main/res/xml/locales_config.xml` |
@@ -1338,7 +1338,6 @@ The operational checklist is `docs/RELEASE_CHECKLIST.md`. Its unchecked items ar
 | Other source | Conflict or qualification found during this inspection |
 |---|---|
 | README.md technology | Lists AGP 9.3.2 / Kotlin 2.4.10; catalog declares 9.4.0 / 2.4.20. |
-| README.md typography | Says Outfit is absent and SansSerif is the only implementation; live resource and Type.kt now wire bundled Outfit plus fallback. |
 | README.md backup wording | Calls undo history transient even though Room persists it; v2 now includes it in manual export. Says import reads at most 5 MiB, while the decoder probes one extra byte to establish oversize. |
 | Privacy/Data safety and Play support files | Describe app-owned offline behavior and intended declarations, not an inspected merged release, published listing or configured price. SAF provider may itself use cloud storage. No implementation contradiction was found in the local-only app call paths. |
 

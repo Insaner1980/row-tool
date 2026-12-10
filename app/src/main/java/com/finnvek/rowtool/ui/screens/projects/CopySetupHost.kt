@@ -23,7 +23,8 @@ import com.finnvek.rowtool.RowToolApplication
 import com.finnvek.rowtool.data.preferences.PreferencesRepository
 import com.finnvek.rowtool.data.repository.CounterRepository
 import com.finnvek.rowtool.domain.model.CounterProject
-import com.finnvek.rowtool.ui.ordinaryDialogActionColors
+import com.finnvek.rowtool.ui.confirmDialogActionColors
+import com.finnvek.rowtool.ui.secondaryDialogActionColors
 
 @Composable
 internal fun CopySetupHost(
@@ -80,13 +81,13 @@ internal fun CopySetupHost(
             text = { if (state.loading) CircularProgressIndicator() else Text(stringResource(state.error ?: R.string.copy_read_error)) },
             confirmButton = {
                 if (!state.loading) {
-                    TextButton(onClick = model::load, colors = ordinaryDialogActionColors()) {
+                    TextButton(onClick = model::load, colors = confirmDialogActionColors()) {
                         Text(stringResource(R.string.note_retry))
                     }
                 }
             },
             dismissButton = {
-                TextButton(onClick = onDismiss, colors = ordinaryDialogActionColors()) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = onDismiss, colors = secondaryDialogActionColors()) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }

@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
@@ -29,8 +31,10 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -282,7 +286,7 @@ class CounterScreenContentTest {
     }
 
     @Test
-    fun projectTitleUsesTheConfigurationLocaleAndKeepsHeadingSemantics() {
+    fun projectTitlePreservesEnteredCaseAndHeadingSemanticsInTurkish() {
         composeRule.setContent {
             val configuration =
                 Configuration(LocalConfiguration.current).apply {
@@ -297,19 +301,27 @@ class CounterScreenContentTest {
                 }
             }
         }
-        composeRule.onNodeWithText("İNCİ").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
+        composeRule.onNodeWithText("inci").assert(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading))
     }
 
     @Test
     fun heroFitsNarrowAndPhoneWidthsWithLargeTextInBothThemes() {
         var configuration by mutableStateOf(Triple(320, 1f, false))
         var count by mutableLongStateOf(0L)
+        var phoneWidth = 0
         composeRule.setContent {
             val density = LocalDensity.current
+            phoneWidth =
+                with(density) {
+                    LocalWindowInfo.current.containerSize.width
+                        .toDp()
+                        .value
+                        .toInt()
+                }
             CompositionLocalProvider(LocalDensity provides Density(density.density, configuration.second)) {
                 RowToolTheme(darkTheme = configuration.third) {
                     key(configuration, count) {
-                        Box(Modifier.width(configuration.first.dp)) {
+                        Box(Modifier.width(configuration.first.dp).testTag("counter-viewport")) {
                             CounterScreenContent(
                                 state =
                                     CounterUiState(
@@ -326,7 +338,8 @@ class CounterScreenContentTest {
                 }
             }
         }
-        for (width in listOf(320, 400)) {
+        composeRule.waitForIdle()
+        for (width in listOf(320, phoneWidth).distinct()) {
             for (scale in listOf(1f, 2f)) {
                 for (dark in listOf(false, true)) {
                     for (value in listOf(0L, 999_999L)) {
@@ -334,6 +347,9 @@ class CounterScreenContentTest {
                             configuration = Triple(width, scale, dark)
                             count = value
                         }
+                        val bounds = composeRule.onNodeWithTag("counter-viewport").getUnclippedBoundsInRoot()
+                        val actualWidth = bounds.right - bounds.left
+                        assertTrue("Expected ${width}dp, was $actualWidth", kotlin.math.abs(actualWidth.value - width) < 1f)
                         val formatted = NumberFormat.getIntegerInstance().format(value)
                         composeRule
                             .onNodeWithText(formatted)

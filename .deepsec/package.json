@@ -5,28 +5,20 @@
   "description": "DeepSec scanning workspace for RowTool",
   "type": "module",
   "workspaces": [],
-  "packageManager": "pnpm@9.15.4",
+  "packageManager": "pnpm@12.23.0",
   "scripts": {
     "deepsec": "deepsec",
     "deepsec:scan": "deepsec scan --project-id rowtool",
-    "deepsec:process": "deepsec process --project-id rowtool --agent codex --model gpt-6.1-sol --thinking-level medium",
-    "deepsec:revalidate": "deepsec revalidate --project-id rowtool --agent codex --model gpt-6.1-sol --thinking-level medium --min-severity HIGH",
+    "deepsec:process": "deepsec process --project-id rowtool --agent codex --model gpt-6.1-sol --thinking-level medium --concurrency 1",
+    "deepsec:revalidate": "deepsec revalidate --project-id rowtool --agent codex --model gpt-6.1-sol --thinking-level medium --min-severity HIGH --concurrency 1",
     "deepsec:export": "deepsec export --project-id rowtool --format md-dir --out ./findings",
     "deepsec:report": "pnpm run deepsec:scan && pnpm run deepsec:process && pnpm run deepsec:export",
     "deepsec:report:custom": "pnpm run deepsec:report"
   },
   "dependencies": {
-    "deepsec": "2.3.9"
+    "deepsec": "2.3.16"
   },
-  "pnpm": {
-    "overrides": {
-      "@openai/codex": "0.161.0",
-      "fast-uri": "3.1.8",
-      "qs": "6.16.0",
-      "undici@8.5.0": "8.11.2"
-    },
-    "patchedDependencies": {
-      "deepsec@2.3.9": "patches/deepsec@2.3.9.patch"
-    }
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
   }
 }

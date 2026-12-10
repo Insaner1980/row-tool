@@ -16,11 +16,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -29,7 +28,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -43,8 +41,12 @@ import com.finnvek.rowtool.domain.model.CounterProject
 import com.finnvek.rowtool.domain.model.CounterUnit
 import com.finnvek.rowtool.domain.model.ProjectValidation
 import com.finnvek.rowtool.ui.EditorDialogFrame
-import com.finnvek.rowtool.ui.ordinaryDialogActionColors
+import com.finnvek.rowtool.ui.confirmDialogActionColors
+import com.finnvek.rowtool.ui.editorTextFieldColors
+import com.finnvek.rowtool.ui.secondaryDialogActionColors
 import com.finnvek.rowtool.ui.theme.RowToolDimens
+import com.finnvek.rowtool.ui.theme.RowToolInputShape
+import com.finnvek.rowtool.ui.theme.rowToolColors
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -235,7 +237,7 @@ internal fun RepeatSettingsFields(
             ),
     )
     if (enabled) {
-        TextField(
+        OutlinedTextField(
             value = startText,
             onValueChange = onStartChange,
             modifier = Modifier.fillMaxWidth(),
@@ -248,8 +250,8 @@ internal fun RepeatSettingsFields(
             },
             singleLine = true,
             isError = !validation.repeatStartValid,
-            shape = MaterialTheme.shapes.large,
-            colors = projectEditorTextFieldColors(),
+            shape = RowToolInputShape,
+            colors = editorTextFieldColors(),
             supportingText = {
                 Text(
                     if (validation.repeatStartValid) {
@@ -270,15 +272,15 @@ private fun ProjectNameField(
     onValueChange: (String) -> Unit,
     validation: ProjectEditorInputValidation,
 ) {
-    TextField(
+    OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = Modifier.fillMaxWidth(),
         label = { Text(stringResource(R.string.project_name_label)) },
         singleLine = true,
         isError = !validation.nameValid,
-        shape = MaterialTheme.shapes.large,
-        colors = projectEditorTextFieldColors(),
+        shape = RowToolInputShape,
+        colors = editorTextFieldColors(),
         supportingText = {
             if (validation.name.isEmpty()) {
                 Text(stringResource(R.string.project_name_required))
@@ -349,15 +351,15 @@ private fun ToggleNumberField(
             Switch(checked = checked, onCheckedChange = null)
         }
         if (checked) {
-            TextField(
+            OutlinedTextField(
                 value = value,
                 onValueChange = onValueChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(config.fieldLabel) },
                 singleLine = true,
                 isError = !isValid,
-                shape = MaterialTheme.shapes.large,
-                colors = projectEditorTextFieldColors(),
+                shape = RowToolInputShape,
+                colors = editorTextFieldColors(),
                 supportingText = {
                     if (!isValid) Text(config.errorText)
                 },
@@ -370,24 +372,6 @@ private fun ToggleNumberField(
         }
     }
 }
-
-@Composable
-private fun projectEditorTextFieldColors() =
-    TextFieldDefaults.colors(
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceVariant,
-        focusedIndicatorColor = Color.Transparent,
-        unfocusedIndicatorColor = Color.Transparent,
-        // Primary text has insufficient contrast on this dialog in both themes.
-        focusedLabelColor = MaterialTheme.colorScheme.secondary,
-        cursorColor = MaterialTheme.colorScheme.secondary,
-        // Keep the error indicator and use the error surface's readable foreground.
-        errorContainerColor = MaterialTheme.colorScheme.errorContainer,
-        errorTextColor = MaterialTheme.colorScheme.onErrorContainer,
-        errorLabelColor = MaterialTheme.colorScheme.onErrorContainer,
-        errorSupportingTextColor = MaterialTheme.colorScheme.onErrorContainer,
-        errorCursorColor = MaterialTheme.colorScheme.onErrorContainer,
-    )
 
 private data class ToggleNumberFieldConfig(
     val switchLabel: String,
@@ -413,7 +397,7 @@ private fun ColumnScope.CopySetupPreview(copyState: CopySetupState?) {
             }
         }
     }
-    copyState?.error?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
+    copyState?.error?.let { Text(stringResource(it), color = MaterialTheme.rowToolColors.errorText) }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -440,14 +424,14 @@ private fun ProjectEditorButtons(
             onClick = onDismiss,
             modifier = if (copyState != null) Modifier.heightIn(min = 48.dp) else Modifier,
             enabled = copyState?.saving != true,
-            colors = ordinaryDialogActionColors(),
+            colors = secondaryDialogActionColors(),
         ) {
             Text(stringResource(R.string.action_cancel))
         }
         TextButton(
             modifier = if (copyState != null) Modifier.heightIn(min = 48.dp) else Modifier,
             enabled = canSave && copyState?.saving != true && copyState?.completedId == null,
-            colors = ordinaryDialogActionColors(),
+            colors = confirmDialogActionColors(),
             onClick = onSave,
         ) {
             Text(stringResource(if (copyState != null) R.string.copy_create else R.string.action_save))

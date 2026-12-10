@@ -1,6 +1,28 @@
 packages: []
 
+allowBuilds:
+  '@google/genai': false
+  protobufjs: false
+
+minimumReleaseAgeExclude:
+  - hono@4.13.21
+
 overrides:
-  fast-uri: 3.1.8
-  qs: 6.16.0
-  undici@8.5.0: 8.11.2
+  '@openai/codex': 0.170.0
+  '@modelcontextprotocol/sdk': 1.32.2
+  '@hono/node-server': 2.1.11
+  'hono': 4.13.21
+  'ip-address': 10.7.6
+  'body-parser': 2.4.0
+  'fast-uri': 3.1.9
+  'qs': 6.17.1
+  'proxy-addr': 2.0.8
+  'undici@8': 8.13.1
+  'zod': 4.6.7
+  'minimatch': 11.0.9
+  'glob': 14.0.6
+  'undici@7:prod': 7.30.2
+
+patchedDependencies:
+  '@vercel/sandbox@1.10.2': patches/@vercel__sandbox@1.10.2.patch
+  deepsec@2.3.16: patches/deepsec@2.3.16.patch

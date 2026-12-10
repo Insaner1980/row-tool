@@ -63,7 +63,7 @@ class CounterLoadingContractTest {
                             runBlocking {
                                 repository
                                     .createProject(
-                                        "DIRECT START",
+                                        DIRECT_START_PROJECT_NAME,
                                         com.finnvek.rowtool.domain.model.CounterUnit.ROWS,
                                         0,
                                         null,
@@ -111,10 +111,10 @@ class CounterLoadingContractTest {
                         val current = counter.uiState.value
                         "fixture=$projectId loading=${current.isLoading} project=${current.project?.id}"
                     },
-                ) { composeRule.onNodeWithText("DIRECT START").assertIsDisplayed() }
+                ) { composeRule.onNode(counterHeading(DIRECT_START_PROJECT_NAME)).assertIsDisplayed() }
             }.exceptionOrNull()
         assertTrue(failure is AssertionError)
-        assertTrue(failure!!.message!!.contains("DIRECT START"))
+        assertTrue(failure!!.message!!.contains(DIRECT_START_PROJECT_NAME))
         var observedPendingData = false
         composeRule.awaitDirectCounter(projectId, selectedProjectId = {
             val loadedId =
@@ -127,7 +127,7 @@ class CounterLoadingContractTest {
             loadedId
         })
         assertTrue(observedPendingData)
-        composeRule.onNodeWithText("DIRECT START").assertIsDisplayed()
+        composeRule.onNode(counterHeading(DIRECT_START_PROJECT_NAME)).assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Add one row").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Remove one row").assertIsDisplayed()
         assertEquals(
@@ -142,7 +142,7 @@ class CounterLoadingContractTest {
     fun readinessRejectsDifferentProjectEvenWithIdenticalCounterHeading() {
         val other =
             runBlocking {
-                repository.createProject("DIRECT START", com.finnvek.rowtool.domain.model.CounterUnit.ROWS, 0, null, null)
+                repository.createProject(DIRECT_START_PROJECT_NAME, com.finnvek.rowtool.domain.model.CounterUnit.ROWS, 0, null, null)
             }
         releaseWrite.complete(Unit)
         showCounter(other.id)
@@ -150,7 +150,7 @@ class CounterLoadingContractTest {
             counter.uiState.value.project
                 ?.id == other.id
         }
-        composeRule.onNodeWithText("DIRECT START").assertIsDisplayed()
+        composeRule.onNode(counterHeading(DIRECT_START_PROJECT_NAME)).assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Add one row").assertIsDisplayed()
         assertReadinessTimeout("wrong-project") {
             counter.uiState.value.project
@@ -176,7 +176,7 @@ class CounterLoadingContractTest {
                 ProjectsRoute(projects, onOpenProject = {}, onSettings = {}, onMessage = {})
             }
         }
-        composeRule.waitUntil(5_000) { composeRule.onNodeWithText("DIRECT START").isDisplayed() }
+        composeRule.waitUntil(5_000) { composeRule.onNodeWithText(DIRECT_START_PROJECT_NAME).isDisplayed() }
         composeRule.onNodeWithText("ACTIVE PROJECTS").assertIsDisplayed()
         assertReadinessTimeout("wrong-destination") { projectId }
     }

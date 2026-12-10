@@ -5,6 +5,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import com.finnvek.rowtool.ui.theme.rowToolColors
 
 @Composable
 internal fun RowToolSectionHeadingText(
@@ -14,7 +15,7 @@ internal fun RowToolSectionHeadingText(
     Text(
         text = text.uppercase(LocalConfiguration.current.locales[0]),
         style = MaterialTheme.typography.labelSmall,
-        color = MaterialTheme.colorScheme.secondary,
+        color = MaterialTheme.rowToolColors.sectionLabel,
         modifier = modifier,
     )
 }

@@ -27,10 +27,12 @@ import com.finnvek.rowtool.R
 import com.finnvek.rowtool.domain.model.CounterConstants
 import com.finnvek.rowtool.domain.model.CounterProject
 import com.finnvek.rowtool.ui.EditorDialogFrame
-import com.finnvek.rowtool.ui.ordinaryDialogActionColors
+import com.finnvek.rowtool.ui.confirmDialogActionColors
 import com.finnvek.rowtool.ui.screens.projects.RepeatSettingsFields
 import com.finnvek.rowtool.ui.screens.projects.validateRepeatSettingsInput
+import com.finnvek.rowtool.ui.secondaryDialogActionColors
 import com.finnvek.rowtool.ui.theme.RowToolDimens
+import com.finnvek.rowtool.ui.theme.rowToolColors
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -76,7 +78,7 @@ internal fun RepeatSettingsDialog(
             )
             RepeatNextCount(project, enabled, saving) { startText = (project.count + 1).toString() }
             if (saveFailed) {
-                Text(stringResource(R.string.error_database_write), color = MaterialTheme.colorScheme.error)
+                Text(stringResource(R.string.error_database_write), color = MaterialTheme.rowToolColors.errorText)
             }
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
@@ -86,7 +88,7 @@ internal fun RepeatSettingsDialog(
                 TextButton(
                     onClick = onDismiss,
                     enabled = !saving,
-                    colors = ordinaryDialogActionColors(),
+                    colors = secondaryDialogActionColors(),
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.action_cancel))
@@ -94,7 +96,7 @@ internal fun RepeatSettingsDialog(
                 TextButton(
                     onClick = save,
                     enabled = validation.canSave && !saving,
-                    colors = ordinaryDialogActionColors(),
+                    colors = confirmDialogActionColors(),
                     modifier = Modifier.heightIn(min = 48.dp),
                 ) {
                     Text(stringResource(R.string.action_save))
@@ -115,7 +117,7 @@ private fun ColumnScope.RepeatNextCount(
         TextButton(
             onClick = { onNext() },
             enabled = !saving && project.count < CounterConstants.MAX_COUNT,
-            colors = ordinaryDialogActionColors(),
+            colors = secondaryDialogActionColors(),
             modifier = Modifier.heightIn(min = 48.dp),
         ) {
             Text(stringResource(R.string.repeat_next_count))

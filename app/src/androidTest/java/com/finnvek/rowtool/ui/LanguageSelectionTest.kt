@@ -11,7 +11,6 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -51,7 +50,7 @@ class LanguageSelectionTest {
 
     @Test fun pendingCancelApplyAndExternalResetPreserveSettingsAndProject() {
         val before = runBlocking { container.counterRepository.getProject(id) }
-        compose.waitUntil(5000) { compose.onAllNodesWithText("LANGUAGE PROJECT").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForCounterHeading("Language project")
         chooseFinnish()
         assertEquals("en", locales.applicationLocales.toLanguageTags())
         compose.onNodeWithText("Cancel").performClick()
@@ -68,12 +67,12 @@ class LanguageSelectionTest {
         compose.onNode(hasText("System default") and isSelectable() and hasAnyAncestor(isDialog())).assertIsSelected()
         compose.onNodeWithText("Cancel").performClick()
         compose.onNodeWithContentDescription("Back").performClick()
-        compose.onNodeWithText("LANGUAGE PROJECT").assertIsDisplayed()
+        compose.onNode(counterHeading("Language project")).assertIsDisplayed()
         assertEquals(before, runBlocking { container.counterRepository.getProject(id) })
     }
 
     @Test fun externalChangeKeepsRawUnsavedNoteAndOptionalSelection() {
-        compose.waitUntil(5000) { compose.onAllNodesWithText("LANGUAGE PROJECT").fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForCounterHeading("Language project")
         compose.onNodeWithContentDescription("More options").performClick()
         compose.onNodeWithText("Note").performClick()
         val raw = "  Unsaved\n\n    🧶"

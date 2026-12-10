@@ -38,8 +38,12 @@ import com.finnvek.rowtool.domain.model.ReminderRules
 import com.finnvek.rowtool.domain.model.ReminderValues
 import com.finnvek.rowtool.ui.EditorDialogFrame
 import com.finnvek.rowtool.ui.RowToolConfirmationDialog
-import com.finnvek.rowtool.ui.ordinaryDialogActionColors
+import com.finnvek.rowtool.ui.confirmDialogActionColors
+import com.finnvek.rowtool.ui.editorTextFieldColors
+import com.finnvek.rowtool.ui.secondaryDialogActionColors
 import com.finnvek.rowtool.ui.theme.RowToolDimens
+import com.finnvek.rowtool.ui.theme.RowToolInputShape
+import com.finnvek.rowtool.ui.theme.rowToolColors
 import kotlinx.coroutines.launch
 import java.util.UUID
 
@@ -220,7 +224,7 @@ private fun ColumnScope.ReminderList(
     if (reminders.isEmpty()) Text(stringResource(R.string.reminder_empty))
     reminders.forEach { reminder -> ReminderRow(project, reminder, saving, actions) }
     ReminderDialogActions(saving, failed, actions.onDismiss) {
-        ReminderAction(R.string.reminder_add, !saving, actions.onAdd)
+        ReminderAction(R.string.reminder_add, !saving, onClick = actions.onAdd)
     }
 }
 
@@ -310,7 +314,7 @@ private fun ReminderEditor(
             Text(stringResource(R.string.reminder_schedule_reset), style = MaterialTheme.typography.bodySmall)
         }
         ReminderDialogActions(saving, failed, onCancel) {
-            ReminderAction(R.string.action_save, valid && !saving) { onSave(fields.message, first!!, interval) }
+            ReminderAction(R.string.action_save, valid && !saving, confirm = true) { onSave(fields.message, first!!, interval) }
         }
     }
 }
@@ -322,6 +326,8 @@ private fun ReminderMessageField(
     enabled: Boolean,
 ) {
     OutlinedTextField(
+        shape = RowToolInputShape,
+        colors = editorTextFieldColors(),
         value = message,
         onValueChange = onValueChange,
         label = { Text(stringResource(R.string.reminder_message)) },
@@ -355,6 +361,8 @@ private fun ReminderCountField(
     val invalid = number == null || number !in 1..CounterConstants.MAX_COUNT
     val showError = if (optional) text.isNotBlank() && invalid else invalid
     OutlinedTextField(
+        shape = RowToolInputShape,
+        colors = editorTextFieldColors(),
         value = text,
         onValueChange = onValueChange,
         label = { Text(stringResource(label)) },
@@ -374,9 +382,9 @@ private fun ColumnScope.ReminderDialogActions(
     onCancel: () -> Unit,
     content: @Composable () -> Unit,
 ) {
-    if (failed) Text(stringResource(R.string.error_database_write), color = MaterialTheme.colorScheme.error)
+    if (failed) Text(stringResource(R.string.error_database_write), color = MaterialTheme.rowToolColors.errorText)
     FlowRow(horizontalArrangement = Arrangement.spacedBy(RowToolDimens.Space8)) {
-        ReminderAction(R.string.action_cancel, !saving, onCancel)
+        ReminderAction(R.string.action_cancel, !saving, onClick = onCancel)
         content()
     }
 }
@@ -385,13 +393,14 @@ private fun ColumnScope.ReminderDialogActions(
 private fun ReminderAction(
     label: Int,
     enabled: Boolean,
+    confirm: Boolean = false,
     onClick: () -> Unit,
 ) {
     TextButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.heightIn(min = 48.dp),
-        colors = ordinaryDialogActionColors(),
+        colors = if (confirm) confirmDialogActionColors() else secondaryDialogActionColors(),
     ) { Text(stringResource(label)) }
 }
 

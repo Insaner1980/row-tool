@@ -35,3 +35,35 @@ internal val LightTextMuted = Color(0xFF4A473C)
 internal val LightError = Color(0xFF8B3030)
 internal val LightErrorContainer = Color(0xFFEAD0D0)
 internal val LightDivider = Color(0xFFC5C0A8)
+
+internal data class RowToolColors(
+    val projectCard: Color,
+    val projectAction: Color,
+    val sectionLabel: Color,
+    val primaryReadable: Color,
+    val dialogConfirm: Color,
+    val errorText: Color,
+    val inputFill: Color,
+)
+
+internal val LightRowToolColors =
+    RowToolColors(
+        projectCard = Color(0xFFD6D0B8),
+        projectAction = Color(0xFFC4D9D0),
+        sectionLabel = Color(0xFF7F5452),
+        primaryReadable = Color(0xFF9A3F00),
+        dialogConfirm = Color(0xFF803400),
+        errorText = LightError,
+        inputFill = Color(0xFFF3F0E3),
+    )
+
+internal val DarkRowToolColors =
+    RowToolColors(
+        projectCard = DarkSurfaceRaised,
+        projectAction = Color(0xFF1A2E2B),
+        sectionLabel = Color(0xFFB8908F),
+        primaryReadable = Color(0xFFE8823A),
+        dialogConfirm = Color(0xFFFFAE75),
+        errorText = Color(0xFFFDA4A4),
+        inputFill = DarkSurfaceHighest,
+    )

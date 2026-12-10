@@ -3,13 +3,13 @@ buildscript {
         resolutionStrategy.eachDependency {
             when {
                 requested.group.startsWith("com.fasterxml.jackson") && requested.name != "jackson-annotations" ->
-                    useVersion("2.22.3")
+                    useVersion("2.23.0")
                 requested.group == "org.jsoup" && requested.name == "jsoup" ->
-                    useVersion("1.23.2")
+                    useVersion("1.24.1")
                 requested.group == "org.bitbucket.b_c" && requested.name == "jose4j" ->
-                    useVersion("0.9.6")
+                    useVersion("0.9.7")
                 requested.group == "org.bouncycastle" && requested.name.endsWith("-jdk18on") ->
-                    useVersion("1.86")
+                    useVersion("1.87")
                 requested.group == "org.jdom" && requested.name == "jdom2" ->
                     useVersion("2.0.6.1")
             }
@@ -82,15 +82,13 @@ allprojects {
         resolutionStrategy.eachDependency {
             when {
                 requested.group == "androidx.work" -> useVersion("2.12.0")
-                requested.group == "ch.qos.logback" -> useVersion("1.5.34")
-                requested.group == "io.netty" && requested.version?.startsWith("4.1.") == true ->
-                    useVersion("4.1.137.Final")
+                requested.group == "ch.qos.logback" -> useVersion("1.6.8")
                 requested.group == "org.apache.commons" && requested.name == "commons-lang3" ->
-                    useVersion("3.20.0")
+                    useVersion("3.22.0")
                 requested.group == "org.apache.httpcomponents" && requested.name == "httpclient" ->
                     useVersion("4.5.14")
                 requested.group == "org.bouncycastle" && requested.name.endsWith("-jdk18on") ->
-                    useVersion("1.86")
+                    useVersion("1.87")
             }
         }
     }

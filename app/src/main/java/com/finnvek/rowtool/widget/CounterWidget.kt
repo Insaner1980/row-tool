@@ -46,10 +46,12 @@ import com.finnvek.rowtool.data.preferences.ThemeMode
 import com.finnvek.rowtool.domain.model.CounterProject
 import com.finnvek.rowtool.domain.model.CounterUnit
 import com.finnvek.rowtool.domain.model.ReminderRules
-import com.finnvek.rowtool.ui.theme.DarkBackground
+import com.finnvek.rowtool.ui.theme.DarkSurface
 import com.finnvek.rowtool.ui.theme.DarkText
-import com.finnvek.rowtool.ui.theme.LightBackground
+import com.finnvek.rowtool.ui.theme.DarkTextSecondary
+import com.finnvek.rowtool.ui.theme.LightSurface
 import com.finnvek.rowtool.ui.theme.LightText
+import com.finnvek.rowtool.ui.theme.LightTextSecondary
 import kotlinx.coroutines.flow.combine
 import java.text.NumberFormat
 
@@ -169,11 +171,10 @@ internal fun WidgetLayout(
     theme: ThemeMode,
 ) {
     val foreground = widgetColor(theme, LightText, DarkText)
-    val inactive = widgetColor(theme, LightText.copy(alpha = 0.4f), DarkText.copy(alpha = 0.4f))
-    val background = widgetColor(theme, LightBackground, DarkBackground)
+    val supporting = widgetColor(theme, LightTextSecondary, DarkTextSecondary)
+    val background = widgetColor(theme, LightSurface, DarkSurface)
     val project = state.project
     val binding = state.binding
-    val active = project != null && !project.isArchived && binding != null
     val format = NumberFormat.getIntegerInstance(context.resources.configuration.locales[0])
     val configure =
         Intent(context, WidgetConfigurationActivity::class.java)
@@ -216,7 +217,7 @@ internal fun WidgetLayout(
         Text(
             widgetUnitLabel(context, project),
             GlanceModifier.height(32.dp),
-            style = TextStyle(color = foreground, fontSize = 12.sp),
+            style = TextStyle(color = supporting, fontSize = 12.sp),
             maxLines = 1,
         )
         val reminderIntent = Intent(open).setData("rowtool-widget://reminders/$id/${binding?.token.orEmpty()}".toUri())
@@ -235,26 +236,24 @@ internal fun WidgetLayout(
                         actionStartActivity(reminderIntent)
                     },
                 ),
-            style = TextStyle(color = foreground, fontSize = 12.sp),
+            style = TextStyle(color = supporting, fontSize = 12.sp),
             maxLines = 1,
         )
         Row(GlanceModifier.fillMaxWidth().height(56.dp)) {
             WidgetCountButton(
                 context,
                 id,
-                "−",
+                R.drawable.widget_counter_minus_button,
                 "minus",
                 state,
-                if (active) foreground else inactive,
                 GlanceModifier.defaultWeight(),
             )
             WidgetCountButton(
                 context,
                 id,
-                "+",
+                R.drawable.widget_counter_plus_button,
                 "plus",
                 state,
-                if (active) foreground else inactive,
                 GlanceModifier.defaultWeight(),
             )
         }
@@ -265,10 +264,9 @@ internal fun WidgetLayout(
 private fun WidgetCountButton(
     context: Context,
     id: Int,
-    label: String,
+    imageRes: Int,
     operation: String,
     state: WidgetContent,
-    foreground: ColorProvider,
     modifier: GlanceModifier = GlanceModifier,
 ) {
     val binding = state.binding
@@ -292,7 +290,12 @@ private fun WidgetCountButton(
             modifier
         }
     Box(click.height(56.dp).semantics { contentDescription = description }, contentAlignment = Alignment.Center) {
-        Text(label, style = TextStyle(color = foreground, fontSize = 20.sp))
+        Image(
+            provider = ImageProvider(imageRes),
+            contentDescription = null,
+            alpha = if (active) 1f else 0.4f,
+            modifier = GlanceModifier.size(44.dp),
+        )
     }
 }
 

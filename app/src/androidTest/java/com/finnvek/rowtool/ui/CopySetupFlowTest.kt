@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -35,6 +36,8 @@ import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
 import org.junit.runner.RunWith
+
+private const val COPY_FLOW_TIMEOUT_MILLIS = 10_000L
 
 @RunWith(AndroidJUnit4::class)
 class CopySetupFlowTest {
@@ -79,17 +82,19 @@ class CopySetupFlowTest {
     @Test fun archivedCopyOpensIndependentCounterAndUndo() {
         projects()
         // Finish leaving the source before this fixture archives it outside the UI.
-        compose.waitUntil(10_000) { compose.onAllNodesWithText(sourceName.uppercase()).fetchSemanticsNodes().isEmpty() }
+        compose.waitUntil(COPY_FLOW_TIMEOUT_MILLIS) { compose.onAllNodes(counterHeading(sourceName)).fetchSemanticsNodes().isEmpty() }
         compose.onNodeWithText("ACTIVE PROJECTS").assertIsDisplayed()
         runBlocking { container.counterRepository.setArchived(sourceId, true) }
-        compose.onNodeWithContentDescription("Show archived projects").performClick()
+        val showArchive = compose.onNodeWithContentDescription("Show archived projects")
+        compose.waitUntil(COPY_FLOW_TIMEOUT_MILLIS) { showArchive.isDisplayed() }
+        showArchive.performClick()
         val before = runBlocking { container.counterRepository.getProject(sourceId) }
         val sourceCounters = runBlocking { container.database.additionalCounterDao().getActive(sourceId) }
         val sourceHistory = runBlocking { container.database.counterHistoryDao().getAll() }
         openCopy()
         compose.onNodeWithText("Project name").performScrollTo().performTextReplacement("Copied cardigan")
         compose.onNodeWithText("Create").performClick()
-        waitFor("COPIED CARDIGAN")
+        compose.waitForCounterHeading("Copied cardigan", timeoutMillis = COPY_FLOW_TIMEOUT_MILLIS)
         val copy =
             runBlocking {
                 container.database
@@ -126,7 +131,7 @@ class CopySetupFlowTest {
                 .assertIsDisplayed()
                 .assertIsEnabled()
                 .performClick()
-            compose.waitUntil(10_000) { runBlocking { container.counterRepository.getProject(copy.id)!!.count == 2L } }
+            compose.waitUntil(COPY_FLOW_TIMEOUT_MILLIS) { runBlocking { container.counterRepository.getProject(copy.id)!!.count == 2L } }
         }
         assertCopiedMainCount(2)
         assertEquals(
@@ -140,10 +145,10 @@ class CopySetupFlowTest {
             .assertIsDisplayed()
             .assertIsEnabled()
             .performClick()
-        compose.waitUntil(10_000) { runBlocking { container.counterRepository.getProject(copy.id)!!.count == 1L } }
+        compose.waitUntil(COPY_FLOW_TIMEOUT_MILLIS) { runBlocking { container.counterRepository.getProject(copy.id)!!.count == 1L } }
         assertCopiedMainCount(1)
         compose.activityRule.scenario.recreate()
-        waitFor("COPIED CARDIGAN")
+        compose.waitForCounterHeading("Copied cardigan", timeoutMillis = COPY_FLOW_TIMEOUT_MILLIS)
         assertEquals(2, runBlocking { container.database.projectDao().count() })
         assertEquals(before, runBlocking { container.counterRepository.getProject(sourceId) })
         assertEquals(sourceCounters, runBlocking { container.database.additionalCounterDao().getActive(sourceId) })
@@ -180,10 +185,10 @@ class CopySetupFlowTest {
             compose.activityRule.scenario.recreate()
             compose.onNodeWithText("Create").assertIsNotEnabled()
             release.complete(Unit)
-            waitFor("PENDING COPY")
+            compose.waitForCounterHeading("Pending copy", timeoutMillis = COPY_FLOW_TIMEOUT_MILLIS)
             assertEquals(2, runBlocking { container.database.projectDao().count() })
             compose.activityRule.scenario.recreate()
-            waitFor("PENDING COPY")
+            compose.waitForCounterHeading("Pending copy", timeoutMillis = COPY_FLOW_TIMEOUT_MILLIS)
             assertEquals(2, runBlocking { container.database.projectDao().count() })
         } finally {
             release.complete(Unit)
@@ -217,7 +222,7 @@ class CopySetupFlowTest {
             openCopy()
             compose.onNodeWithText("Project name").performScrollTo().performTextReplacement("Widget copy")
             compose.onNodeWithText("Create").performClick()
-            waitFor("WIDGET COPY")
+            compose.waitForCounterHeading("Widget copy", timeoutMillis = COPY_FLOW_TIMEOUT_MILLIS)
             val copy =
                 runBlocking {
                     container.database
@@ -272,12 +277,12 @@ class CopySetupFlowTest {
     }
 
     private fun projects() {
-        compose.waitUntil(10_000) { compose.onAllNodesWithText(sourceName.uppercase()).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitForCounterHeading(sourceName, timeoutMillis = COPY_FLOW_TIMEOUT_MILLIS)
         compose.onNodeWithContentDescription("Back").performClick()
     }
 
     private fun assertCopiedMainCount(count: Long) {
-        compose.onNodeWithText("COPIED CARDIGAN").assertIsDisplayed()
+        compose.onNode(counterHeading("Copied cardigan")).assertIsDisplayed()
         compose
             .onNode(hasStateDescription("Edit count, currently $count"))
             .performScrollTo()
@@ -293,6 +298,6 @@ class CopySetupFlowTest {
     }
 
     private fun waitFor(text: String) {
-        compose.waitUntil(10_000) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        compose.waitUntil(COPY_FLOW_TIMEOUT_MILLIS) { compose.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
     }
 }

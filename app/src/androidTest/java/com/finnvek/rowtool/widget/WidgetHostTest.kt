@@ -7,9 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.test.ComposeTimeoutException
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -31,6 +30,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.finnvek.rowtool.MainActivity
+import com.finnvek.rowtool.R
 import com.finnvek.rowtool.RowToolApplication
 import com.finnvek.rowtool.data.local.AdditionalCounterEntity
 import com.finnvek.rowtool.data.local.CounterHistoryEffectEntity
@@ -43,6 +43,9 @@ import com.finnvek.rowtool.domain.model.CounterProject
 import com.finnvek.rowtool.domain.model.CounterUnit
 import com.finnvek.rowtool.domain.model.ReminderValues
 import com.finnvek.rowtool.ui.captureAssertionFailure
+import com.finnvek.rowtool.ui.counterHeading
+import com.finnvek.rowtool.ui.theme.DarkSurface
+import com.finnvek.rowtool.ui.theme.LightSurface
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -94,7 +97,7 @@ class WidgetHostTest {
                 assertEquals(binding, runBlocking { container.widgetBindings.read(id) })
                 assertEquals(first, runBlocking { container.counterRepository.getProject(first.id) })
             }
-            click(host, id, "+")
+            clickCountButton(host, id, R.string.counter_add_row)
             waitCount(first.id, 1)
             assertEquals(other, runBlocking { container.counterRepository.getProject(other.id) })
         }
@@ -203,7 +206,7 @@ class WidgetHostTest {
                     assertEquals(other, runBlocking { container.counterRepository.getProject(other.id) })
                 }
             }
-            click(host, id, "+")
+            clickCountButton(host, id, R.string.counter_add_row)
             waitCount(first.id, 1)
             val linkedAfterPlus =
                 runBlocking {
@@ -214,7 +217,7 @@ class WidgetHostTest {
                         .count
                 }
             assertEquals(1L, linkedAfterPlus)
-            click(host, id, "−")
+            clickCountButton(host, id, R.string.counter_remove_row)
             waitCount(first.id, 0)
             val linkedAfterMinus =
                 runBlocking {
@@ -244,11 +247,27 @@ class WidgetHostTest {
             val id = allocate(host)
             configure(id, name)
             attach(host, id)
+            val sample = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888)
             for (theme in listOf(
                 com.finnvek.rowtool.data.preferences.ThemeMode.LIGHT,
                 com.finnvek.rowtool.data.preferences.ThemeMode.DARK,
             )) {
                 runBlocking { container.preferencesRepository.setThemeMode(theme) }
+                requestWidgetUpdate(context)
+                val background =
+                    (if (theme == com.finnvek.rowtool.data.preferences.ThemeMode.LIGHT) LightSurface else DarkSurface).toArgb()
+                compose.waitUntil(15_000) {
+                    var rendered = false
+                    host.onActivity { activity ->
+                        val view = activity.views.getValue(id)
+                        sample.eraseColor(android.graphics.Color.TRANSPARENT)
+                        val canvas = android.graphics.Canvas(sample)
+                        canvas.translate(-(view.width / 2).toFloat(), -(view.height - 30).toFloat())
+                        view.draw(canvas)
+                        rendered = sample.getPixel(0, 0) == background
+                    }
+                    rendered
+                }
                 val count =
                     java.text.NumberFormat
                         .getIntegerInstance(context.resources.configuration.locales[0])
@@ -272,11 +291,10 @@ class WidgetHostTest {
                         )
                     val dueView = texts(root).single { it.text.toString() == dueText }
                     assertTrue("Reminder text fits height", dueView.layout.height <= dueView.height)
-                    val buttons = texts(root).filter { it.text.toString() in listOf("+", "−") }
+                    val buttons = countButtons(root, R.string.counter_remove_round, R.string.counter_add_round)
                     assertEquals(2, buttons.size)
                     buttons.forEach { text ->
-                        var touch: View = text
-                        while (!touch.isClickable && touch.parent is View) touch = touch.parent as View
+                        val touch = clickableAncestor(text)!!
                         val bounds = android.graphics.Rect(0, 0, touch.width, touch.height)
                         root.offsetDescendantRectToMyCoords(touch, bounds)
                         assertTrue(bounds.bottom <= root.height && bounds.top >= 0)
@@ -340,7 +358,7 @@ class WidgetHostTest {
                 },
             ) {
                 awaitHostedCounter(first)
-                compose.onNodeWithText("WIDGET TARGET").assertIsDisplayed()
+                compose.onNode(counterHeading("Widget target")).assertIsDisplayed()
             }
             assertTrue(firstBinding == runBlocking { container.widgetBindings.read(id) })
             assertEquals(first, runBlocking { repo.getProject(first.id) })
@@ -374,7 +392,7 @@ class WidgetHostTest {
             android.util.Log.i("WidgetOpenContract", "Deferred request; draft owner=${first.id}; neither project has a persisted note")
             compose.onNodeWithTag("note-save").performClick()
             awaitHostedCounter(second)
-            compose.onNodeWithText("OTHER TARGET").assertIsDisplayed()
+            compose.onNode(counterHeading("Other target")).assertIsDisplayed()
             assertEquals(
                 "Keep this draft",
                 runBlocking {
@@ -413,7 +431,7 @@ class WidgetHostTest {
             val reminderBinding = runBlocking { container.widgetBindings.read(id)!! }
             requestWidgetUpdate(context)
             waitText(host, id, first.name)
-            click(host, id, "+")
+            clickCountButton(host, id, R.string.counter_add_row)
             waitCount(first.id, 1)
             val dueText =
                 context.getString(
@@ -439,7 +457,7 @@ class WidgetHostTest {
                         .acknowledgedThrough
                 },
             )
-            compose.onNodeWithText("WIDGET TARGET").assertExists()
+            compose.onNode(counterHeading("Widget target")).assertExists()
             assertEquals(remindersBefore, runBlocking { container.database.reminderDao().getAll() })
             assertEquals(projectsBefore, runBlocking { container.database.projectDao().getAll() })
             assertTrue(reminderBinding == runBlocking { container.widgetBindings.read(id) })
@@ -481,7 +499,7 @@ class WidgetHostTest {
             try {
                 runBlocking { kotlinx.coroutines.withTimeout(5_000) { entered.await() } }
                 click(host, id, target.name)
-                compose.waitUntil(5_000) { compose.onNodeWithText("OTHER TARGET").isDisplayed() }
+                compose.waitUntil(5_000) { compose.onNode(counterHeading("Other target")).isDisplayed() }
                 val failure =
                     assertThrows(AssertionError::class.java) {
                         compose.captureAssertionFailure(
@@ -491,9 +509,9 @@ class WidgetHostTest {
                                 "binding validation gate held; target=${target.id} fallback=${fallback.id} widget=$id\n" +
                                     pendingOpenState()
                             },
-                        ) { compose.onNodeWithText("WIDGET TARGET").assertIsDisplayed() }
+                        ) { compose.onNode(counterHeading("Widget target")).assertIsDisplayed() }
                     }
-                assertTrue(failure.message.orEmpty().contains("WIDGET TARGET"))
+                assertTrue(failure.message.orEmpty().contains("Widget target"))
                 assertThrows(ComposeTimeoutException::class.java) { awaitHostedCounter(target, timeoutMillis = 100) }
                 instrumentation.runOnMainSync {
                     val request = checkNotNull(WidgetOpenRequest.parse(checkNotNull(currentMainActivity()).intent.data))
@@ -540,8 +558,7 @@ class WidgetHostTest {
     ) {
         val heading =
             compose.onNode(
-                hasText(project.name.uppercase(context.resources.configuration.locales[0])) and
-                    SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading),
+                counterHeading(project.name),
             )
         val count = compose.onNode(hasText(project.count.toString()) and hasClickAction())
         val add = compose.onNodeWithContentDescription(if (project.counterUnit == CounterUnit.ROWS) "Add one row" else "Add one round")
@@ -584,7 +601,7 @@ class WidgetHostTest {
             assertTrue(before.counters.all { it.count == 0L })
             assertTrue(before.history.isEmpty())
             assertTrue(before.effects.isEmpty())
-            click(host, id, "+")
+            clickCountButton(host, id, R.string.counter_add_row)
             waitCount(first.id, 1)
             val committed = recordRetryState("after-plus", id)
             assertEquals(1L, committed.projects.single().count)
@@ -640,9 +657,8 @@ class WidgetHostTest {
             assertTrue(binding == runBlocking { container.widgetBindings.read(id) })
             host.onActivity { activity ->
                 val scale = activity.resources.displayMetrics.density
-                texts(activity.views.getValue(id)).filter { it.text.toString() in listOf("+", "−") }.forEach { text ->
-                    var touch: View = text
-                    while (!touch.isClickable && touch.parent is View) touch = touch.parent as View
+                countButtons(activity.views.getValue(id), R.string.counter_remove_row, R.string.counter_add_row).forEach { text ->
+                    val touch = clickableAncestor(text)!!
                     assertTrue("Count touch height", touch.height / scale >= 48)
                     assertTrue("Count touch width", touch.width / scale >= 48)
                 }
@@ -836,8 +852,8 @@ class WidgetHostTest {
             attach(host, one, two)
             waitText(host, one, "Widget Alpha")
             waitText(host, two, "Widget Beta")
-            click(host, one, "+")
-            click(host, two, "+")
+            clickCountButton(host, one, R.string.counter_add_row)
+            clickCountButton(host, two, R.string.counter_add_round)
             waitCount(first.id, 1)
             waitCount(second.id, 1)
             runBlocking { repo.mutate(first.id, CounterMutation.Increment) }
@@ -847,12 +863,12 @@ class WidgetHostTest {
             context.sendBroadcast(widgetActionIntent(context, one, old.token, "plus"))
             waitText(host, one, "Widget Beta")
             assertEquals(1L, runBlocking { repo.getProject(second.id)!!.count })
-            click(host, one, "+")
+            clickCountButton(host, one, R.string.counter_add_round)
             waitCount(second.id, 2)
             waitText(host, two, "2")
             runBlocking { repo.setArchived(second.id, true) }
             waitText(host, one, "Archived")
-            click(host, one, "+")
+            clickCountButton(host, one, R.string.counter_add_round, expectedToClick = false)
             assertEquals(2L, runBlocking { repo.getProject(second.id)!!.count })
             runBlocking { repo.setArchived(second.id, false) }
             waitText(host, one, "Rounds")
@@ -969,15 +985,37 @@ class WidgetHostTest {
         }
     }
 
+    private fun clickCountButton(
+        scenario: ActivityScenario<WidgetTestHostActivity>,
+        id: Int,
+        label: Int,
+        expectedToClick: Boolean = true,
+    ) {
+        scenario.onActivity {
+            val view = countButtons(it.views.getValue(id), label).single()
+            val target = clickableAncestor(view)
+            assertEquals(expectedToClick, target?.performClick() == true)
+        }
+    }
+
+    private fun countButtons(
+        root: View,
+        vararg labels: Int,
+    ): List<View> {
+        val localized =
+            androidx.core.content.ContextCompat
+                .getContextForLanguage(root.context)
+        val descriptions = labels.map(localized::getString)
+        return descendants(root).filter { it.contentDescription in descriptions }.toList()
+    }
+
     private fun click(
         scenario: ActivityScenario<WidgetTestHostActivity>,
         id: Int,
         text: String,
     ) {
         scenario.onActivity {
-            var view: View? = texts(it.views.getValue(id)).first { item -> item.text.toString() == text }
-            while (view != null && !view.isClickable) view = view.parent as? View
-            view?.performClick()
+            clickableAncestor(texts(it.views.getValue(id)).first { item -> item.text.toString() == text })?.performClick()
         }
     }
 
@@ -988,10 +1026,15 @@ class WidgetHostTest {
         runBlocking { container.counterRepository.getProject(id)?.count == count }
     }
 
-    private fun texts(view: View): List<TextView> =
-        when (view) {
-            is TextView -> listOf(view)
-            is ViewGroup -> (0 until view.childCount).flatMap { texts(view.getChildAt(it)) }
-            else -> emptyList()
+    private fun texts(view: View): List<TextView> = descendants(view).filterIsInstance<TextView>().toList()
+
+    private fun descendants(view: View): Sequence<View> =
+        sequence {
+            yield(view)
+            if (view is ViewGroup) {
+                for (index in 0 until view.childCount) yieldAll(descendants(view.getChildAt(index)))
+            }
         }
+
+    private fun clickableAncestor(view: View): View? = generateSequence(view) { it.parent as? View }.firstOrNull(View::isClickable)
 }

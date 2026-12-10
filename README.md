@@ -27,8 +27,8 @@ Android system backup and device-transfer backup are disabled. Moving data betwe
 - Preferences DataStore for theme, haptics, keep-awake, and last-active-project state
 - Coroutines, Flow, lifecycle-aware state collection, and Kotlin serialization
 - Android SplashScreen API and manual application-container/ViewModel construction
-- `minSdk 29`, `compileSdk 37`, and `targetSdk 37`
-- Java/JVM 17, Gradle 9.7.1, AGP 9.3.2, and Kotlin 2.4.10
+- `minSdk 29`, `compileSdk 37.2`, and `targetSdk 37`
+- Java/JVM 17, Gradle 9.9.2, AGP 9.5.2, and Kotlin 2.4.21
 
 Dependency versions are centralized in [`gradle/libs.versions.toml`](gradle/libs.versions.toml).
 
@@ -36,8 +36,8 @@ Dependency versions are centralized in [`gradle/libs.versions.toml`](gradle/libs
 
 Prerequisites:
 
-- JDK 21 for the full local build and test commands; the application Java/JVM target remains 17
-- Android SDK Platform 37
+- JDK 25 (CI) or JDK 21 for local builds and tests. The application targets Java 17.
+- Android SDK Platform 37.2
 - An Android SDK path configured through the normal Android Gradle mechanisms, such as `local.properties` or `ANDROID_HOME`
 
 From PowerShell:
@@ -86,7 +86,7 @@ The supplied button artwork remains at the repository root and is copied byte-fo
 
 Compose renders these resources with `ContentScale.Fit` inside separate accessible touch targets. The images are not tinted or density-scaled.
 
-No Outfit font file is present in the repository. [`Type.kt`](app/src/main/java/com/finnvek/rowtool/ui/theme/Type.kt) therefore uses the specified production fallback, `FontFamily.SansSerif`, from one centralized typography definition. A legally supplied Outfit asset can later replace that family without changing the screens.
+Compose uses five bundled weights of Barlow Semi Condensed with a same-weight Android sans-serif fallback. The [SIL Open Font License](app/src/main/assets/licenses/barlow_semi_condensed_ofl.txt) is packaged with the app.
 
 ## Backup and restore
 
